@@ -123,3 +123,46 @@ price: from n, back [rx /€ ?/ as currency]     on "€ 5"   →  price (0,3) c
 **Water.** The chosen rows nest by containment, and every stretch of text no chosen row covers becomes water. So the **leaves** (nodes with no children) cover the text exactly once, in order, and joining them gives the text back; no two nodes cross. The root is `doc`, spanning the whole text and carrying it in `text`, and each node carries its tag's `fate`, so the tree is all the fold needs: a tree that went through `JSON.stringify` and back folds the same.
 
 `dom` throws when the chart holds a tag the conf does not declare (a chart of another conf) or a row that does not fall on a boundary of the text (a chart of another text). The decisions behind forcing are in [forcing-absorbs-own-tag](../decisions/forcing-absorbs-own-tag.md), [outer-wins-same-tag](../decisions/outer-wins-same-tag.md) and [a-twin-counts-in-outer-wins](../decisions/a-twin-counts-in-outer-wins.md); the one behind the value of a role is in [a-role-takes-the-value-find-gave](../decisions/a-role-takes-the-value-find-gave.md).
+
+## Why a row is not in the tree
+
+`why(text, chart, conf)` says what selection did with every row of the chart but `^` and `$`, in the chart's order. It runs the selection `dom` runs, so the two always agree, and like `dom` it throws on the chart of another text or conf. All spans are in your original string.
+
+```ts
+type Why = {
+  row: Row;
+  outcome: 'node' | 'twin' | 'crosses' | 'inside' | 'blocked';
+  by?: Row;      // the row that decided it
+  needs?: Row;   // on `blocked` only
+  took?: Row[];  // on a composed row only
+};
+```
+
+| outcome | the row | `by` |
+|---|---|---|
+| `node` | is a node | the row whose forcing chose it; absent when the walk did |
+| `twin` | is in a node's `also` | that node's row |
+| `crosses` | crosses a chosen row | that row |
+| `inside` | is inside a row of its tag, or a twin of its tag | that row |
+| `blocked` | is composed, and each of its derivations takes a row that crosses a chosen one | the chosen row that stopped the last one; `needs` is the row it stopped |
+
+`took` is the rows of one derivation, its `from` row first: on a node, the derivation the tree kept; on any other row, its first.
+
+With `ver` and `num` both on `1.5`, as above:
+
+```ts
+import { compile, find, why } from 'fewrd';
+
+const { conf: numbers } = compile({ version: 'numbers@1', tags: { ver: { rx: '/\\d+\\.\\d+/' }, num: { rx: '/\\d+(?:\\.\\d+)?/' } } });
+for (const { row, outcome, by } of why('1.5', find('1.5', numbers), numbers)) {
+  console.log(`${row[0]} (${row[1]}) ${outcome}${by ? ` ${by[0]} (${by[1]})` : ''}`);
+}
+```
+
+```output
+num (0,3) twin ver (0,3)
+ver (0,3) node
+num (2,3) inside num (0,3)
+```
+
+`why` explains rows, and never why there is no row somewhere; the reason is in [why-explains-rows](../decisions/why-explains-rows.md). It derives dropped rows too, so a composed row that was added to a chart by hand and has no derivation makes it throw, even where `dom` dropped the row unread.

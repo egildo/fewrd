@@ -52,6 +52,8 @@ The closed vocabulary of fewrd: one name per thing, the name the code uses. A te
 - **cross, inside**: Two spans cross when one overlaps the other without containing it (`overlaps`, `overlapped-by`). A span is inside another when it `starts`, is `during` or `finishes` it.
 - **forcing**: When a composed row is chosen, re-running its search inside its span and choosing every row the first usable derivation took, at once; a row of its own tag is absorbed and forced in turn. `take` and `force` in `src/select.ts`.
 - **also**: On a node: the tags of its twins, which selection folded into it instead of making nodes. `Node.also`.
+- **why**: What selection did with each row of a chart, and the rows a composed one was built from. `why` in `src/why.ts`.
+- **outcome**: What `why` says became of a row: `node`, `twin`, `crosses`, `inside` or `blocked`. `Why.outcome`.
 - **role, as**: `as` on an atom names a **role**: what the atom took, handed to resolvers as a value and kept on the node in `attrs`, as the node it took or the text a regex atom matched. `Node.attrs`.
 - **value**: A node's resolved string, on tags that resolve; and, in a resolver's argument, the row's own text. `Node.value`.
 
@@ -73,7 +75,7 @@ The closed vocabulary of fewrd: one name per thing, the name the code uses. A te
 - **band**: A row drawn on the playground's grid, an underline under the characters it covers.
 - **lane**: One level of bands under a line of the grid; rows that overlap take different lanes. `lanes` in `src/grid.ts`.
 - **chip**: A tag's control in the playground: it lights the tag's rows, and its eye folds the tag.
-- **popover**: The card a hovered or focused band opens: tag, span, value, and whether the row is a twin or was not kept.
+- **popover**: The card a hovered or focused band opens: tag, span, value, why the row was not kept and what it was built from.
 - **fewrd-play**: The dev-only command that opens a conf folder in the playground. `play/`.
 - **round**: A stretch of work in which the documents change first and the code is made to agree; recorded under `specs/`, starting with the [rewrite brief](../specs/rewrite-brief.md).
 - **ceiling**: A simplification that is right at subject length, marked in the code with a `ponytail:` comment naming the upgrade. Listed in [architecture.md](architecture.md#ceilings).

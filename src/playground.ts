@@ -1,16 +1,17 @@
 // The playground: one case at a time, its text on a character grid with every
 // row of the chart drawn as an underline (stacked in lanes where rows overlap),
-// a popover with the row's tag, span and value on hover. Under the chart, the
-// gist, the tags as chips (hover lights a tag's rows, a click keeps them lit,
-// the eye folds the tag), the tree, and the conf editor as a left pane on wide
-// screens or a drawer below.
+// a popover on hover with the row's tag, span and value, why the tree dropped it
+// and what it was built from. Under the chart, the gist, the tags as chips
+// (hover lights a tag's rows, a click keeps them lit, the eye folds the tag), the
+// tree, and the conf editor as a left pane on wide screens or a drawer below.
 
 import type { Span } from './chart.ts';
 import { compile, type CompileError, type Resolve } from './index.ts';
 import { dom, type Node } from './dom.ts';
 import { find } from './find.ts';
 import { hidden, gist, type Fold } from './fold.ts';
-import { HUES, greyed, lanes, segments, slot, walk, wrap, type Row } from './grid.ts';
+import { HUES, greyed, lanes, reasons, segments, slot, walk, wrap, type Row } from './grid.ts';
+import { why, type Why } from './why.ts';
 
 export interface PlaygroundCase {
   name: string;
@@ -142,8 +143,8 @@ const STYLE = `
 .fewrd-pg .fewrd-hint { margin: var(--s3) 0 0; color: var(--muted); font-size: var(--t-xs); }
 .fewrd-pg .fewrd-failed { margin: 0; color: var(--err); font-size: var(--t-sm); }
 
-/* The popover: above the text line, or below the last lane; the arrow points at the band. */
-.fewrd-pg .fewrd-tip { position: fixed; z-index: 20; display: grid; gap: 2px; max-width: min(90vw, 26rem); padding: var(--s2) var(--s3); border: 1px solid var(--line-strong); border-radius: var(--r-m); background: var(--raised); color: var(--text); font: var(--w-reg) var(--t-xs)/1.45 var(--ui); box-shadow: var(--shadow-pop); pointer-events: none; animation: fewrd-pop var(--dur) ease-out; }
+/* The popover: above the text line, or below the last lane; the arrow points at the band. Its width is its content's, not what is left beside the place it last had. */
+.fewrd-pg .fewrd-tip { position: fixed; z-index: 20; display: grid; gap: 2px; width: max-content; max-width: min(90vw, 26rem); padding: var(--s2) var(--s3); border: 1px solid var(--line-strong); border-radius: var(--r-m); background: var(--raised); color: var(--text); font: var(--w-reg) var(--t-xs)/1.45 var(--ui); box-shadow: var(--shadow-pop); pointer-events: none; animation: fewrd-pop var(--dur) ease-out; }
 .fewrd-pg .fewrd-tip::after { content: ""; position: absolute; left: var(--ax, 50%); width: 10px; height: 10px; margin-left: -5px; background: var(--raised); border: 1px solid var(--line-strong); transform: rotate(45deg); }
 .fewrd-pg .fewrd-tip[data-side="above"]::after { bottom: -6px; border-left: 0; border-top: 0; }
 .fewrd-pg .fewrd-tip[data-side="below"]::after { top: -6px; border-right: 0; border-bottom: 0; }
@@ -233,13 +234,12 @@ const THEME_ICON = { auto: ['contrast', '◐'], light: ['light_mode', '☀'], da
  * editor shows the conf of the current case and recompiles it on every edit, so
  * only that domain's cases change. Injects its own scoped styles; light and dark
  * follow the OS unless the theme switch says otherwise.
- *
- * ponytail: the case is found again on every keystroke; debounce if a conf or a
- * case ever makes typing lag. A character outside the BMP takes two string
- * positions but one glyph, so bands after it drift by one `ch`; measure with
- * Range rects if real subjects need it. A newline in a text is not handled. The
- * tree is not keyboard-navigable: the bands are, and they light their tree rows.
  */
+// ponytail: the case is found again on every keystroke; debounce if a conf or a
+// case ever makes typing lag. A character outside the BMP takes two string
+// positions but one glyph, so bands after it drift by one `ch`; measure with
+// Range rects if real subjects need it. A newline in a text is not handled. The
+// tree is not keyboard-navigable: the bands are, and they light their tree rows.
 export function mount(
   el: HTMLElement,
   options: { confs: Readonly<Record<string, PlaygroundConf>>; cases: readonly PlaygroundCase[] },
@@ -501,8 +501,10 @@ export function mount(
     }
     let doc: Node | undefined;
     let treeError = '';
+    const whys = new Map<string, Why>();
     try {
       doc = dom(c.text, chart, d.compiled);
+      for (const w of why(c.text, chart, d.compiled)) whys.set(key(w.row[0], ...w.row[1]), w);
     } catch (e) {
       treeError = `Could not build the tree: ${message(e)}`;
     }
@@ -545,8 +547,8 @@ export function mount(
       tip.replaceChildren(head);
       const value = hit && !hit.twinOf ? hit.node.value : undefined;
       if (value !== undefined) tip.append(h('div', 'fewrd-tip-value', `value ${JSON.stringify(value)}`));
-      const note = !doc ? '' : !hit ? 'not kept by the tree' : hit.twinOf ? `twin of ${hit.twinOf}` : '';
-      if (note) tip.append(h('div', 'fewrd-tip-note', note));
+      const w = whys.get(key(tag, ...span));
+      if (w) for (const note of reasons(w)) tip.append(h('div', 'fewrd-tip-note', note));
     };
     lanes(rows).forEach((lane, laneIndex) => {
       for (const [tag, span] of lane) {

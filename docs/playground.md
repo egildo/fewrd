@@ -59,7 +59,8 @@ The chips of tags in the tree come first, in conf order. Reset appears once the 
 
 ## The popover
 
-- It shows the swatch and the tag, the span as `(start, end)`, the value when the row is a node with one, and a note when the row is a twin ("twin of x") or was not kept ("not kept by the tree").
+- It shows the swatch and the tag, the span as `(start, end)`, the value when the row is a node with one, and a note when the row is a twin or was not kept.
+- The note is one of "twin of x", "not kept: crosses x (a, b)", "not kept: inside x (a, b)" and "not kept: needs x (a, b), which crosses y (c, d)". A composed row, kept or not, adds "built from x (a, b), y (c, d)", the `from` row first. The words come from [`why`](reference/tree.md#why-a-row-is-not-in-the-tree).
 - It is fixed-position, centred on the band piece, clamped 8 px from the viewport edges.
 - It sits above the text line, never over the characters it describes. When that would run under the sticky bar, it goes below the last lane of the line. A 10 px arrow points at the band's centre.
 - It follows scroll and resize while open, and goes on leave, blur and every redraw.
