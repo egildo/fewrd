@@ -304,3 +304,14 @@ test('dom reads the chart find made when an expanded character follows a resolve
   const { doc } = build(tags, '12… 34😀 56½', { num: (r) => (/^\d+$/.test(r.value) ? r.value : null) });
   assert.deepEqual(doc.children.filter((n) => n.tag === 'd').map((n) => n.value), ['12', '34']);
 });
+
+test('a refusal at dom time names the tag that refused, not the one whose role read it', () => {
+  const tags = {
+    w: rx('[a-z]+'), bang: rx('!'),
+    x: { resolve: 'x', search: [{ from: 'w', forward: [{ rx: '/ /u' }, { tag: 'w' }] }] },
+    y: { resolve: 'y', search: [{ from: 'bang', back: [{ tag: 'x', as: 'v' }] }] },
+  };
+  const y: Resolve = (r) => (r.v === 'ok' ? 'ok' : null);
+  const chart = find('a b!', compiled(tags, { x: () => 'ok', y }));
+  assert.throws(() => dom('a b!', chart, compiled(tags, { x: () => null, y })), /resolver of "x" refused \(0,3\) at dom time/);
+});
