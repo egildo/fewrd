@@ -1,10 +1,10 @@
 # fewrd-play
 
-Open a conf folder of your own in the [fewrd](https://github.com/egildo/fewrd) playground: edit the conf live, and watch every sample text found again as you type, with its chart, its tree and its gist under the fold you choose.
+Open a conf folder of your own in the [fewrd](https://codeberg.org/egildo/fewrd) playground: edit the conf live, and watch every sample text found again as you type, with its chart, its tree and its gist under the fold you choose.
 
 A dev tool, packaged apart from `fewrd` so none of it ships with your code. It has no dependencies of its own: it serves the `fewrd` your project already has installed, and needs Node 22.13 or later.
 
-**Status:** not published to npm yet. Once it is, `npm install -D fewrd-play` and `npx fewrd-play path/to/folder --open`. Publishing it will compile `cli.ts` and `server.ts` into `play/dist/` with `tsc` (`prepublishOnly`), since Node does not strip types inside `node_modules`. Until then, run it from a checkout of the fewrd repository, whose loop runs TypeScript directly:
+**Status:** not published to npm yet. Once it is, `npm install -D fewrd-play` and `npx fewrd-play path/to/folder --open`. Publishing it will compile `cli.ts` and `server.ts` into `play/dist/` with `tsc` (`prepack`), since Node does not strip types inside `node_modules`. Until then, run it from a checkout of the fewrd repository, whose loop runs TypeScript directly:
 
 ```bash
 pnpm install

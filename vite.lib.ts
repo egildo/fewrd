@@ -1,5 +1,5 @@
 // The published build: one minified ES module per public entry, nothing else.
-// Types come from tsc (tsconfig.build.json); demo books stay in the repo.
+// Types come from tsc (tsconfig.build.json); the confs and the cases stay in the repo.
 
 import { defineConfig, transformWithEsbuild } from 'vite';
 

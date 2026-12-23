@@ -5,14 +5,14 @@
   "type": "module",
   "license": "MIT",
   "keywords": ["fewrd", "playground", "cli", "conf"],
-  "repository": { "type": "git", "url": "git+https://github.com/egildo/fewrd.git", "directory": "play" },
-  "homepage": "https://github.com/egildo/fewrd/tree/main/play#readme",
-  "bugs": "https://github.com/egildo/fewrd/issues",
+  "repository": { "type": "git", "url": "git+https://codeberg.org/egildo/fewrd.git", "directory": "play" },
+  "homepage": "https://codeberg.org/egildo/fewrd/src/branch/main/play#readme",
+  "bugs": "https://codeberg.org/egildo/fewrd/issues",
   "bin": { "fewrd-play": "dist/cli.js" },
   "files": ["dist"],
   "engines": { "node": ">=22.13" },
   "peerDependencies": { "fewrd": ">=1.0.0" },
   "scripts": {
-    "prepublishOnly": "tsc -p tsconfig.json"
+    "prepack": "tsc -p tsconfig.json"
   }
 }

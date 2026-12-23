@@ -9,7 +9,6 @@
     "segmentation",
     "entity-extraction",
     "regex",
-    "recipes",
     "gist",
     "fold"
   ],
@@ -20,8 +19,10 @@
   "homepage": "https://codeberg.org/egildo/fewrd",
   "bugs": "https://codeberg.org/egildo/fewrd/issues",
   "files": [
-    "dist"
+    "dist",
+    "conf.schema.json"
   ],
+  "sideEffects": false,
   "exports": {
     ".": {
       "types": "./dist/types/index.d.ts",
@@ -37,7 +38,7 @@
     "typecheck": "tsc",
     "bench": "node bench.ts",
     "build": "vite build --config vite.lib.ts && tsc -p tsconfig.build.json",
-    "prepublishOnly": "npm run build",
+    "prepack": "npm run build",
     "dev": "vite playground --port 5577 --strictPort"
   },
   "devDependencies": {
