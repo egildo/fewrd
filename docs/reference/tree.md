@@ -148,4 +148,21 @@ type Why = {
 
 `took` is the rows of one derivation, its `from` row first: on a node, the derivation the tree kept; on any other row, its first.
 
+With `ver` and `num` both on `1.5`, as above:
+
+```ts
+import { compile, find, why } from 'fewrd';
+
+const { conf: numbers } = compile({ version: 'numbers@1', tags: { ver: { rx: '/\\d+\\.\\d+/' }, num: { rx: '/\\d+(?:\\.\\d+)?/' } } });
+for (const { row, outcome, by } of why('1.5', find('1.5', numbers), numbers)) {
+  console.log(`${row[0]} (${row[1]}) ${outcome}${by ? ` ${by[0]} (${by[1]})` : ''}`);
+}
+```
+
+```output
+num (0,3) twin ver (0,3)
+ver (0,3) node
+num (2,3) inside num (0,3)
+```
+
 `why` explains rows, and never why there is no row somewhere; the reason is in [why-explains-rows](../decisions/why-explains-rows.md). It derives dropped rows too, so a composed row that was added to a chart by hand and has no derivation makes it throw, even where `dom` dropped the row unread.
