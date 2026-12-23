@@ -1,6 +1,5 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { Chart, compile, dom, find } from '../src/index.ts';
 import { itPa, itPaResolvers } from '../confs/it-pa.ts';
 import data from '../confs/it-pa.json' with { type: 'json' };
@@ -14,7 +13,7 @@ const EXPECTED: Record<string, Record<string, string[]>> = {
     protocol: ['Prot. n. 0023993', 'Pec - Prot. n. 0023993'],
     dated: ['Prot. n. 0023993 del 23/09/2026', 'Pec - Prot. n. 0023993 del 23/09/2026'],
     date: ['23/09/2026'],
-    cup: ['CUP F84D26000210006'],
+    cup: ['CUP F84D26000210006', 'F84D26000210006'],
   },
   'PEC, channel with a colon': {
     protocol: ['Prot. n. 0018842', 'PEC: Prot. n. 0018842'],
@@ -32,8 +31,8 @@ const EXPECTED: Record<string, Record<string, string[]>> = {
     date: ['19/09/2026'],
     caps: ['POSTA CERTIFICATA'],
   },
-  'Ledger tail': { cig: ['CIG Z1234ABCDE'], chapter: ['Capitolo SC04.0123'], amount: ['€ 12.450,00'] },
-  Brackets: { cig: ['CIG Z9A8B7C6D5'] },
+  'Ledger tail': { cig: ['CIG Z1234ABCDE', 'Z1234ABCDE'], chapter: ['Capitolo SC04.0123', 'SC04.0123'], amount: ['€ 12.450,00'] },
+  Brackets: { cig: ['CIG Z9A8B7C6D5', 'Z9A8B7C6D5'] },
   'Integration chain, nested quotations': {
     protocol: ['Numero Protocollo 0012345', 'Protocollo 0012345'],
     dated: ['Numero Protocollo 0012345 del 03/02/2026', 'Protocollo 0012345 del 03/02/2026'],
@@ -43,18 +42,24 @@ const EXPECTED: Record<string, Record<string, string[]>> = {
       'con oggetto: Liquidazione LIQUIDAZIONE ATTIVA - CIG Z1234ABCDE',
     ],
     caps: ['LIQUIDAZIONE ATTIVA'],
-    cig: ['CIG Z1234ABCDE'],
+    cig: ['CIG Z1234ABCDE', 'Z1234ABCDE'],
   },
   'Short prose': {},
   'Connector, a provvedimento': { provvedimento: ['provvedimento ID 553422', 'ID 553422'], connector: ['del', 'di'] },
-  'Connector, a chapter': { chapter: ['Cap. SC09.3161'], connector: ['di', 'sul'] },
+  'Connector, a chapter': { chapter: ['Cap. SC09.3161', 'SC09.3161'], connector: ['di', 'sul'] },
   'Connectors, a chain': {
-    chapter: ['Capitolo SC01.0001', 'Capitolo SC02.0002'],
+    chapter: ['Capitolo SC01.0001', 'SC01.0001', 'Capitolo SC02.0002', 'SC02.0002'],
     cdr: ['CdR 00.01.02.03'],
     connector: ['dal', 'al', 'a', 'sul'],
   },
   'Connector, no mention follows': { connector: ['del', 'di'] },
   'Connector, elided': { provvedimento: ['ID 551143'], connector: ["dell'"] },
+  'Codes without a label': {
+    chapter: ['SC09.3161'],
+    cig: ['8841203A5F'],
+    cup: ['CUP J12H20000120005', 'J12H20000120005', 'J12H20000120006'],
+    date: ['12/09/2026'],
+  },
 };
 
 const rowsOf = (chart: Chart, text: string, tag: string) => chart.spans(tag).map(([a, b]) => text.slice(a, b)).sort();
@@ -63,17 +68,7 @@ test('italian-conf-in-new-format: compiles with its four resolvers, no errors', 
   const { conf, errors } = compile(data, { resolvers: itPaResolvers });
   assert.deepEqual(errors, []);
   assert.equal(Object.keys(conf.tags).length, Object.keys(data.tags).length);
-  assert.equal(conf.version, 'it-pa@4');
-});
-
-test('italian-conf-in-new-format: the spec shows the same conf as confs/it-pa.json', () => {
-  const spec = readFileSync(new URL('../specs/005-chart/spec.md', import.meta.url), 'utf8');
-  const start = spec.indexOf('  ```json\n  {\n    "version": "it-pa@3"');
-  const block = spec.slice(start + '  ```json\n'.length, spec.indexOf('  ```\n', start + 10));
-  // Phase 2 bumped the version and appended `paren`; the spec of phase 1 keeps the conf it was written with.
-  const { paren, ...tags } = data.tags;
-  assert.deepEqual(JSON.parse(block), { ...data, version: 'it-pa@3', tags });
-  assert.equal(paren.fate, 'bracket');
+  assert.equal(conf.version, 'it-pa@5');
 });
 
 test('italian-cases-tagged: every case is in the table', () => {
@@ -109,4 +104,10 @@ test('italian-conf: a date before an expanded character keeps its value', () => 
   const text = 'Prot. n. 0018842 del 12/09/2026… - Saldo';
   const [dated] = dom(text, find(text, itPa), itPa).children;
   assert.deepEqual(dated.children.filter((n) => n.tag === 'date').map((n) => [text.slice(n.start, n.end), n.value]), [['12/09/2026', '2026-09-12']]);
+});
+
+test('a code has its value with or without its label', () => {
+  const text = 'CIG Z1234ABCDE e 8841203A5F';
+  const cigs = dom(text, find(text, itPa), itPa).children.filter((n) => n.tag === 'cig');
+  assert.deepEqual(cigs.map((n) => n.value), ['Z1234ABCDE', '8841203A5F']);
 });

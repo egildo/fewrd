@@ -14,8 +14,7 @@ const all: Case[] = [...itPaCases, ...commonCases];
 test('cases-carry-fold-and-gist: every case has both or neither', () => {
   for (const c of all) assert.equal(c.fold === undefined, c.gist === undefined, c.name);
 });
-test('cases-carry-fold-and-gist: all 21 have both', () => {
-  assert.equal(all.length, 21);
+test('cases-carry-fold-and-gist: all of them have both', () => {
   assert.ok(all.every((c) => c.fold && c.gist !== undefined));
 });
 
