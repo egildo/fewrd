@@ -1,12 +1,15 @@
 # The conf
 
-A conf is JSON, so it diffs, reviews and validates like any config. Its top level has three keys:
+A conf is JSON, so it diffs, reviews and validates like any config. Its top level has four keys:
 
 | key | holds |
 |---|---|
 | `version` | Required. Keys a cached chart: change it whenever a change to the conf can change what `find` returns. |
 | `patterns` | Named regular-expression sources, spliced into other patterns as `%{NAME}`. |
 | `tags` | Required. A map from tag name to tag. Its key order is a priority, read in one place only (below). |
+| `$schema` | Where the conf's schema is, for the editor. `compile` ignores it. |
+
+**The schema** ships with the package. With `"$schema": "./node_modules/fewrd/conf.schema.json"` in the conf, the path being relative to the conf's own folder, an editor that reads JSON Schema completes the keys and marks a wrong one as you type. It cannot see an unknown tag, resolver or pattern name, a pattern that does not compile or atoms in an order that cannot work: `compile` does, and has the last word.
 
 **Patterns** are regex literals in a string, `"/source/flags"`, and JSON doubles the backslashes. `%{NAME}` splices in a named pattern as one group, so an `a|b` inside never leaks out, and named patterns may use each other. `%\{` is a literal `%{`. A named pattern inside a `[…]` character class is not supported.
 
