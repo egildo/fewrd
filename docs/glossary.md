@@ -5,17 +5,17 @@ The closed vocabulary of fewrd: one name per thing, the name the code uses. A te
 ## The conf
 
 - **conf**: What recurs in a domain, written as JSON: `version`, `patterns`, `tags`. The data form and the compiled form share one type. `Conf` in `src/conf.ts`.
-- **version**: A conf's required label, such as `it-pa@4`. It keys a cached chart, so it changes whenever a change to the conf can change a chart. `Conf.version`.
+- **version**: A conf's required label, such as `it-pa@5`. It keys a cached chart, so it changes whenever a change to the conf can change a chart. `Conf.version`.
 - **pattern**: A regular expression written as a string, `"/source/flags"`. A named pattern lives under `patterns` and is spliced into others as `%{NAME}`. `expand` and `pattern` in `src/conf.ts`.
 - **tag**: A named kind of thing to find, one key of `tags`, with exactly one of `rx` and `search`. `Tag` in `src/conf.ts`.
 - **root tag**: A tag with `rx`: its rows are the matches of its pattern. Found in pass zero, `roots` in `src/find.ts`.
 - **composed tag**: A tag with `search`: its rows are built from other rows by its searches.
-- **search**: One way of building a composed tag: a `from` tag, and a list of atoms walked either `back` or `forward` from each of its rows. `Search` in `src/conf.ts`.
+- **search**: One way of building a composed tag: a `from` tag, and at most one list of atoms, walked `back` or `forward` from each of its rows. With only `from`, each of its rows is a row of the composed tag too. `Search` in `src/conf.ts`.
 - **anchor**: A search's `from` row, the one row it grows from. It names the principle [One anchor per search](principles.md#one-anchor-per-search).
 - **self-grown**: Said of a composed tag with a search whose `from` is the tag itself, which is how repetition is written. Its partial rows stay in the chart, and selection keeps the outermost.
 - **atom**: One step of a search: a tag atom (`tag`, a name or a list) takes a row, a regex atom (`rx`) takes a stretch of the text. Either may have `as` and `optional`. `Atom` in `src/conf.ts`.
 - **optional**: On an atom: the search is tried with and without it. The outermost atom may not be optional.
-- **the reserved names**: `^` (the start of the text, a row at `(0,0)`), `$` (its end, a row at `(n,n)`) and `*` (any tag), usable in atoms and never declared; `doc` and `text`, the tree's own tags, never declared nor used in atoms; and `value`, which no role may take. `RESERVED`, `TREE` and `ROLE_RESERVED` in `src/conf.ts`.
+- **the reserved names**: `^` (the start of the text, a row at `(0,0)`), `$` (its end, a row at `(n,n)`) and `*` (any tag), usable in atoms and never declared; `doc` and `text`, the tree's own tags, never declared nor used in atoms; `__proto__`, neither a tag nor a role; and `value`, which no role may take. `RESERVED`, `TREE` and `ROLE_RESERVED` in `src/conf.ts`.
 - **resolve, resolver**: `resolve` on a tag names a **resolver**, a function passed to `compile` that takes `{ value, ...roles }` and returns the row's value, or `null` to refuse the row. The only code a conf reaches. `Resolve` in `src/conf.ts`.
 - **weak**: On a tag: its rows are walked after every other row in selection, so they fill only what is left. Not read by `find`.
 - **fate**: On a tag, copied onto its nodes: `separator`, `connector` or `bracket`, the three ways the fold treats a node specially. Not read by `find`. `Fate` in `src/conf.ts`.

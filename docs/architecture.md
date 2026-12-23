@@ -90,7 +90,7 @@ Matching runs on the copy, so a conf can say `-` and mean every dash, and one sp
 `dom` walks the candidates in one fixed order and keeps a `chosen` set that never holds two rows that cross, nor two on one span (the second is a twin). Every test the walk makes is answered from an index of that set:
 
 - **by span**: one lookup says a row is chosen already, or that it has a twin there;
-- **by tag**: the same-tag test scans only that tag's chosen rows;
+- **by tag**: the same-tag test scans only that tag's chosen rows and its twins;
 - **by edge**: two arrays over the copy's boundaries hold, at each one, the furthest end of the chosen rows starting there and the earliest start of those ending there; a row crosses the set when one of its inner boundaries has a chosen edge reaching outside it, so the test walks the boundaries inside the row.
 
 Forcing chooses rows it may have to give back. Every change to the selection, the indexes included, pushes its inverse on a trail, and giving back is popping to a mark. Rows are the one object `all` holds, so derivations, values and twins are maps by row identity, and there are no string keys.
@@ -108,13 +108,13 @@ Simplifications that are right at subject length and wrong past it. Each is mark
 - **Chart queries** (`chart.ts`): `has` and `before` scan a tag's sorted list and `after` binary-searches it; `*` visits every tag. Index by position if subjects grow.
 - **Pinned back regexes** (`derive.ts`, `pinned`): a regex atom going back runs on the whole prefix, rescanning it on every attempt, and a lookahead in it cannot see past the cursor.
 - **The matcher** (`derive.ts`, `derive`): exponential in the optional atoms of one search; a `*` atom on a search that grows from its own tag makes the chart quadratic in the text; a regex atom between two atoms scans every row on its far side.
-- **Selection** (`select.ts`): the crossing test walks the boundaries inside the row, O(its length), the same-tag test scans the chosen rows of that tag, and every derivation of a composed row is enumerated. An interval tree if subjects grow.
+- **Selection** (`select.ts`): the crossing test walks the boundaries inside the row, O(its length), the same-tag test scans the chosen rows and the twins of that tag, and every derivation of a composed row is enumerated. An interval tree if subjects grow.
 - **The chart in `find`** (`passes.ts`): each insert into a sorted list is a splice, O(rows); rows come sorted in batches, so most inserts append.
 - **The playground** (`playground.ts`): the case is found again on every keystroke, with no debounce; a character outside the BMP takes two positions but one glyph, so bands after it drift by one cell; a newline in a text is not handled; the tree is not keyboard-navigable (the bands are).
 
 ## Open and parked
 
-**Open:** whether the root scan should keep advancing by one ([root-scan-advances-by-one](decisions/root-scan-advances-by-one.md)), and a construct for optional labels ([optional-labels](decisions/optional-labels.md)).
+**Open:** whether the root scan should keep advancing by one ([root-scan-advances-by-one](decisions/root-scan-advances-by-one.md)).
 
 **Parked**, decided not to do now and not to be designed around:
 

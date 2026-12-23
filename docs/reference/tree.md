@@ -97,14 +97,15 @@ ab: /a b/, bc: /b c/               on "a b c"       →  ab (0,3), text " c"    
 cde: /c d e/ weak, bc: /b c/       on "a b c d e"   →  text "a ", bc (2,5), text " d e" (weak waits)
 ```
 
-**Take or drop.** A row that **crosses** a chosen row (overlaps it without either containing the other) is dropped. A row inside a chosen row of the same tag is dropped too: the outer wins, which is what clears away the suffix matches of the scan (`num` on `1.5` has rows `(0,3)` and `(2,3)`) and the partial rows of a self-grown search. A row with exactly a chosen row's span is a twin: its tag joins that node's `also`. Any other row is chosen.
+**Take or drop.** A row that **crosses** a chosen row (overlaps it without either containing the other) is dropped. A row inside a chosen row of the same tag, or inside a node that has the tag in `also`, is dropped too: the outer wins, which is what clears away the suffix matches of the scan (`num` on `1.5` has rows `(0,3)` and `(2,3)`) and the partial rows of a self-grown search. A row with exactly a chosen row's span is a twin: its tag joins that node's `also`. Any other row is chosen.
 
 ```
 num: /\d+(?:\.\d+)?/, digit: /\d/          on "1.5"    →  num (0,3) › digit (0,1), text ".", digit (2,3)
 code: /[A-Z]\d{3}/, ref: /[A-Z]\d+/        on "A123"   →  code (0,4) also=ref
+ver: /\d+\.\d+/, num: /\d+(?:\.\d+)?/     on "1.5"    →  ver (0,3) also=num
 ```
 
-**Forcing.** When a composed row is chosen, its search is run again inside its own span with the same matcher `find` used, and every row that derivation took is chosen with it, at once. The derivation kept is the first, in the order `find` enumerates them (the tag's searches in order, `from` rows by position, an optional atom tried skipped before taken), that spans the row exactly, that its resolver accepts, and none of whose rows crosses a chosen row; with none, the composed row is dropped. Forced composed rows are forced the same way, down the tree.
+**Forcing.** When a composed row is chosen, its search is run again inside its own span with the same matcher `find` used, and every row that derivation took is chosen with it, at once. The derivation kept is the first, in the order `find` enumerates them (the tag's searches in order, `from` rows by position, an optional atom tried skipped before taken), that spans the row exactly, that its resolver accepts, and none of whose rows crosses a chosen row; with none, the composed row is dropped. Forced composed rows are forced the same way, down the tree. A forced row skips the same-tag test and no other.
 
 A forced row of the composed row's own tag is not a node: its own derivation is forced in its place, so the outermost row of a self-grown tag absorbs its chain.
 
@@ -113,7 +114,7 @@ list: from w, forward [sp, w]; from list, forward [sp, w as last]     on "a b c"
   →  list (0,5) last=w(4,5) › w (0,1), sp (1,2), w (2,3), sp (3,4), w (4,5)
 ```
 
-**Roles and values.** A composed node's `attrs[as]` is the node its kept derivation took for that atom, or the text a regex atom matched, or the text of an absorbed row. `value` is on nodes whose tag resolves, worked out bottom-up with the same resolvers on the same normalised text. The value a role hands to a resolver is the one `find` gave it: that of the row's first derivation, by pass and then by order. A resolver that refuses in `dom` what it accepted in `find` is a bug, and `dom` throws naming the tag and the span.
+**Roles and values.** A composed node's `attrs[as]` is the node its kept derivation took for that atom, or the text a regex atom matched, or the text of an absorbed row. A node keeps the roles and the value of its own tag, not of its twins', so put the tag that carries the detail first. `value` is on nodes whose tag resolves, worked out bottom-up with the same resolvers on the same normalised text. The value a role hands to a resolver is the one `find` gave it: that of the row's first derivation, by pass and then by order. A resolver that refuses in `dom` what it accepted in `find` is a bug, and `dom` throws naming the tag and the span.
 
 ```
 price: from n, back [rx /€ ?/ as currency]     on "€ 5"   →  price (0,3) currency="€ " › text "€ ", n (2,3)
@@ -121,4 +122,4 @@ price: from n, back [rx /€ ?/ as currency]     on "€ 5"   →  price (0,3) c
 
 **Water.** The chosen rows nest by containment, and every stretch of text no chosen row covers becomes water. So the **leaves** (nodes with no children) cover the text exactly once, in order, and joining them gives the text back; no two nodes cross. The root is `doc`, spanning the whole text and carrying it in `text`, and each node carries its tag's `fate`, so the tree is all the fold needs: a tree that went through `JSON.stringify` and back folds the same.
 
-`dom` throws when the chart holds a tag the conf does not declare (a chart of another conf) or a row that does not fall on a boundary of the text (a chart of another text). The decisions behind forcing are in [forcing-absorbs-own-tag](../decisions/forcing-absorbs-own-tag.md) and [outer-wins-same-tag](../decisions/outer-wins-same-tag.md); the one behind the value of a role is in [a-role-takes-the-value-find-gave](../decisions/a-role-takes-the-value-find-gave.md).
+`dom` throws when the chart holds a tag the conf does not declare (a chart of another conf) or a row that does not fall on a boundary of the text (a chart of another text). The decisions behind forcing are in [forcing-absorbs-own-tag](../decisions/forcing-absorbs-own-tag.md), [outer-wins-same-tag](../decisions/outer-wins-same-tag.md) and [a-twin-counts-in-outer-wins](../decisions/a-twin-counts-in-outer-wins.md); the one behind the value of a role is in [a-role-takes-the-value-find-gave](../decisions/a-role-takes-the-value-find-gave.md).

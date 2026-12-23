@@ -14,11 +14,13 @@ sep: /[ -]+/    on "a - b"       →  sep (1,4) (2,4) (3,4)
 n: /\d+/        on "ab½"         →  n                          ("½" reads as "1⁄2", and "1" is not the whole of it)
 ```
 
-**Searches run from rows.** A search runs once per row of its `from` tag, outward from that row's edge, and yields a row of its own tag spanning everything it took, the `from` row included. A composed row too may not start or end inside a character that normalisation expanded.
+**Searches run from rows.** A search runs once per row of its `from` tag, outward from that row's edge, and yields a row of its own tag spanning everything it took, the `from` row included. A composed row too may not start or end inside a character that normalisation expanded. A search with only `from` takes nothing more, and yields its own tag on the same span.
 
 ```
 price: from n, back [sp optional, cur]      on "€ 5 and €7"
                                              →  price (0,3) (8,10)
+ref: from num, back [sp optional, lbl]; from num     on "ref #1 #2"
+                                             →  ref (0,6) (4,6) (7,9)
 ```
 
 **Atoms meet the cursor.** The **cursor** is the edge the search has reached. A tag atom takes a row that meets it: starts there going forward, ends there going back. A regex atom matches the text: between two atoms it must match exactly the gap up to the row the next atom takes, and it sees that gap alone, so a lookahead in it cannot see the row beyond; as the last atom it matches at the cursor. Every way the atoms can be taken is a **derivation**, and all of them are kept: nothing is possessive.
