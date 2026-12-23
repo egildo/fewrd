@@ -38,12 +38,13 @@ Each file in `src/` owns one job. Only `Chart` is a class.
 - `derive.ts`: The matcher, shared by both halves, and `pinned`, the regex variants it needs (scan, back, forward, whole), cached per `RegExp`. Internal.
 - `passes.ts`: The pass loop, from the root rows to the fixpoint, and the value of each row. Internal: `find.ts` is re-exported whole, so the loop has a file of its own.
 - `find.ts`: `find`: the root scan with its word guard, and the mapping of every row back to the original.
-- `select.ts`: Selection: the mapping of the chart into the copy, the walk (indexed, with a trail to undo it), forcing, derivations and values. Internal.
+- `select.ts`: Selection: the mapping of the chart into the copy, the walk (indexed, with a trail to undo it), forcing, derivations and values. `dom` and `why` both run it; it takes notes on what it did with each row only when `why` asks. Internal.
 - `dom.ts`: `Node` and `dom`: the tree, roles and water, from what selection chose.
+- `why.ts`: `Why` and `why`: what selection did with every row, from its notes, in original coordinates.
 - `fold.ts`: `Fold`, `hidden` and `gist`. Reads the tree alone: no conf, no chart.
 - `playground.ts`: `mount` and its option types: the playground, plain DOM, its CSS injected as a string. Its design is in [playground.md](playground.md).
-- `grid.ts`: The playground's pure geometry: wrapping, lanes, per-line segments, the tree as lines, the greyed spans, the band palette slots. Internal; the playground and its tests import it.
-- `index.ts`: The main entry: re-exports `conf.ts`, `chart.ts`, `find.ts`, `dom.ts` and `fold.ts`.
+- `grid.ts`: The playground's pure parts: wrapping, lanes, per-line segments, the tree as lines, the greyed spans, the band palette slots, the popover's lines from a `Why`. Internal; the playground and its tests import it.
+- `index.ts`: The main entry: re-exports `conf.ts`, `chart.ts`, `find.ts`, `dom.ts`, `why.ts` and `fold.ts`.
 
 Outside `src/`: `bench.ts`, which times `find` and `dom` apart over a `fewrd-play` conf folder and a file of texts (`node bench.ts <conf-dir> [texts]`), `confs/` holds the two domain confs as JSON with their resolvers in TypeScript (a domain is added there and in `cases/`, never by changing `src/`), `cases/` their cases, `playground/` the page `pnpm dev` serves, and `play/` the separate `fewrd-play` package (`cli.ts`, the command; `server.ts`, a localhost server for one conf folder).
 
@@ -51,7 +52,7 @@ Outside `src/`: `bench.ts`, which times `find` and `dom` apart over a `fewrd-pla
 
 The package has two entries, and nothing else is importable:
 
-- `fewrd` (`src/index.ts`): `compile`, `find`, `dom`, `hidden`, `gist`, `Chart`, `rel`, `edges`, and the types `Conf`, `Tag`, `Search`, `Atom`, `Fate`, `Resolve`, `CompileError`, `Span`, `Row`, `Edges`, `AllenRelation`, `Node`, `Fold`.
+- `fewrd` (`src/index.ts`): `compile`, `find`, `dom`, `why`, `hidden`, `gist`, `Chart`, `rel`, `edges`, and the types `Conf`, `Tag`, `Search`, `Atom`, `Fate`, `Resolve`, `CompileError`, `Span`, `Row`, `Edges`, `AllenRelation`, `Node`, `Why`, `Fold`.
 - `fewrd/playground` (`src/playground.ts`): `mount`, `PlaygroundCase`, `PlaygroundConf`.
 
 `derive.ts`, `grid.ts`, `normalise.ts`, `passes.ts` and `select.ts` are internal: bundled where they are used, never exported. The confs, cases and playground page stay in the repository and are not published.
@@ -64,6 +65,7 @@ The package has two entries, and nothing else is importable:
 | `compile` → both halves | compiled conf | same shape, `RegExp`s and functions; tag key order kept |
 | `find` → `dom`, caller, cache | `Chart` | tag → sorted, unique spans into the original text; `toJSON` and `Chart.from` |
 | `dom` → fold, caller | `Node` | `doc` over the text, carrying it; nodes carry `fate`, `value`, `attrs`, `also` |
+| `why` → caller | `Why[]` | one for each row but `^` and `$`, in the chart's order, spans into the original text |
 | reader → fold | `Fold` | `(node) => boolean` |
 | fold → caller | `Set<Node>`, `string` | the hidden nodes, the gist |
 
@@ -97,6 +99,8 @@ Forcing chooses rows it may have to give back. Every change to the selection, th
 
 To derive a composed row again, the rows inside it are found by bisection, since the chart is sorted by start, and a derivation starts only from the `from` rows that share the edge the search keeps: the start going forward, the end going back.
 
+`why` runs the same walk and gives it a map for its notes: the outcome of each row, the row that decided it and, for a row whose derivations all failed, the last crossing met. The last is the one that counts, since a derivation may fail and another recover. `dom` gives no map, and the walk then skips the search for the row in the way.
+
 ## Values
 
 Resolvers are asked in both halves. In `find` they filter: a row whose resolver returns `null` is not a row, and the values of accepted rows live in a map for the length of the call, so a role bound to such a row gives the next resolver its value: that of the row's first derivation, by pass and then by order. In `dom` a node's value is that of the derivation the tree kept, and a role takes the value `find` gave. For a root row that is its resolver's answer. For a composed row that resolves, `dom` runs the passes again from the chart's root rows, at most once and only when a role asks. See [resolvers-filter-then-value](decisions/resolvers-filter-then-value.md) and [a-role-takes-the-value-find-gave](decisions/a-role-takes-the-value-find-gave.md).
@@ -109,6 +113,7 @@ Simplifications that are right at subject length and wrong past it. Each is mark
 - **Pinned back regexes** (`derive.ts`, `pinned`): a regex atom going back runs on the whole prefix, rescanning it on every attempt, and a lookahead in it cannot see past the cursor.
 - **The matcher** (`derive.ts`, `derive`): exponential in the optional atoms of one search; a `*` atom on a search that grows from its own tag makes the chart quadratic in the text; a regex atom between two atoms scans every row on its far side.
 - **Selection** (`select.ts`): the crossing test walks the boundaries inside the row, O(its length), the same-tag test scans the chosen rows and the twins of that tag, and every derivation of a composed row is enumerated. An interval tree if subjects grow.
+- **Explaining** (`why.ts`): every composed row of the chart is derived, dropped ones included, so a long list costs far more than its tree (80 words: some 130 ms against 8). Derive on demand, a row at a time, if a reader needs one row of a long text.
 - **The chart in `find`** (`passes.ts`): each insert into a sorted list is a splice, O(rows); rows come sorted in batches, so most inserts append.
 - **The playground** (`playground.ts`): the case is found again on every keystroke, with no debounce; a character outside the BMP takes two positions but one glyph, so bands after it drift by one cell; a newline in a text is not handled; the tree is not keyboard-navigable (the bands are).
 
