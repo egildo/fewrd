@@ -73,6 +73,8 @@ The semantics, exactly:
 4. **`passes(copy, conf, roots)`** returns the rows and `valueOf(row)`. A search runs from every `from` row when a tag its atoms name grew (`*` names them all), and from the new `from` rows otherwise. A row already accepted keeps its first value.
 5. **A role's value** in `select`: for a root row, its resolver's answer; for a composed row that resolves, `passes` run again from the chart's root rows, once and only when asked. The matcher asks for a value only when the atom has `as`.
 
+As built: `valueOf` of `passes` answers only for a composed row that resolves and that the passes made; for any other `select` derives the row, so that a refusal in `dom` names the tag that refused, where the prototype handed on the text. Package C starts from the `select.ts` of B and keeps this.
+
 Tests, from `merged/test/`, each failing on 1.0.2 unless marked:
 
 - `normalise.test.ts`: the five tests from "a character is normalised with the marks on it" on. Witnesses: `perche` + U+0301; `a ½`; `dell´anno 5`; `x` + U+0301; `葛` + U+E0100 (passes on 1.0.2; the first prototype lost it); `x𐐨 𐐨x x`; `\uDE00abc` (the same).
@@ -150,6 +152,8 @@ Start from `stages/2/confs/` and `stages/2/cases/`.
 ```json
 "NOT_IN_URL": "(?<!https?:\\/\\/[^\\s<>\"'()\\[\\]]*)"
 ```
+
+As built, the scheme is matched in any case, `[Hh][Tt][Tt][Pp][Ss]?`: `url` is found in any case, and folding `ticket` still broke `HTTPS://CI.EXAMPLE.COM/BROWSE/OPS-1284`.
 
 It is spliced into nine tags as `%{NOT_IN_URL}`: right after the `v` of `version`, the `@` of `email` and `handle`, the `+` of `phone` and the `#` of `hashtag`, which are rare; at the end of `ip`, `percent` and `ticket`; after `%{ISO_DATE}` in `date`. Not at the front of any: there it is tried at every position and costs 7% of `find`. `phone` also ends with `(?!\\d)`, so that `+393331234567` is found.
 
