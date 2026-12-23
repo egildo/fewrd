@@ -6,7 +6,7 @@ import common from '../confs/common.json' with { type: 'json' };
 import itPaCases from '../cases/it-pa.json' with { type: 'json' };
 import commonCases from '../cases/common.json' with { type: 'json' };
 
-// Twenty-one cases, grouped by domain: thirteen Italian, then the eight common ones.
+// Twenty-three cases, grouped by domain: fourteen Italian, then the nine common ones.
 mount(document.getElementById('app')!, {
   confs: { 'it-pa': { conf: itPa, resolvers: itPaResolvers }, common: { conf: common, resolvers: commonResolvers } },
   cases: [...itPaCases, ...commonCases],

@@ -9,10 +9,16 @@ Keep a few dozen real texts at hand, and watch them in the playground as you wri
 1. Create a JSON file with a `version` and an empty `tags`:
 
    ```json
-   { "version": "supplies@1", "tags": {} }
+   {
+     "$schema": "./node_modules/fewrd/conf.schema.json",
+     "version": "supplies@1",
+     "tags": {}
+   }
    ```
 
-2. Raise the number after `@` whenever a change to the conf can change what it finds. A cached chart is known by its text and this version.
+   `$schema` is for your editor, which then completes the keys and marks a wrong one as you type. Its path is relative to the file; leave it out if you prefer.
+
+2. Raise the number after `@` whenever a change to the conf can change what it finds, since a [cached chart](cache-a-chart.md) is known by it.
 
 ## Find a code by its shape
 
@@ -31,11 +37,15 @@ Keep a few dozen real texts at hand, and watch them in the playground as you wri
    "tags": { "date": { "rx": "/%{DATE}/u" } }
    ```
 
-A pattern always matches on a normalised copy of the text: every dash is `-`, quotes are straight, and every run of whitespace is one space.
+4. Write the pattern for the normalised copy of the text, which is what it is matched against:
+
+   - Every dash is `-`, quotes are straight, `…` is `...`, and every run of whitespace is one space. Write the plain form: `–` or `’` in a pattern never matches.
+   - An accented letter is one character, however the text was typed. Type it as one in the pattern too.
+   - In a script whose marks stay apart from their letters, such as Devanagari, a word is `[\\p{L}\\p{M}]+`, not `\\p{L}+`.
 
 ## Take a label with its code
 
-For a code that follows a word saying what it is, such as `CIG 8841203A5F`.
+For a code that may follow a word saying what it is, such as `CIG 8841203A5F`.
 
 1. Add a root tag for the label:
 
@@ -51,15 +61,18 @@ For a code that follows a word saying what it is, such as `CIG 8841203A5F`.
 
    It takes spaces, a comma, semicolon or colon before a space, and a dash between spaces.
 
-3. Add a **composed tag** that grows back from the code, over an optional separator, to the label:
+3. Above the code's tag, add a **composed tag** with two searches. The first grows back from the code, over an optional separator, to the label; the second takes the code on its own:
 
    ```json
    "cig": { "search": [
-     { "from": "cig-code", "back": [ { "tag": "sep", "optional": true }, { "tag": "cig-word", "as": "label" } ] }
+     { "from": "cig-code", "back": [ { "tag": "sep", "optional": true }, { "tag": "cig-word", "as": "label" } ] },
+     { "from": "cig-code" }
    ] }
    ```
 
    `back` lists the atoms nearest first. The last one may not be optional. `as` names a role: the label's node is kept in the `cig` node's `attrs.label`.
+
+   Leave the second search out when the shape alone proves nothing. Any number could be an order number; only the word before it says that it is.
 
 4. Check it on real texts. This conf, folding `cig`:
 
@@ -68,7 +81,8 @@ For a code that follows a word saying what it is, such as `CIG 8841203A5F`.
      "version": "supplies@1",
      "tags": {
        "cig": { "search": [
-         { "from": "cig-code", "back": [ { "tag": "sep", "optional": true }, { "tag": "cig-word", "as": "label" } ] }
+         { "from": "cig-code", "back": [ { "tag": "sep", "optional": true }, { "tag": "cig-word", "as": "label" } ] },
+         { "from": "cig-code" }
        ] },
        "cig-code": { "rx": "/[A-Z0-9]{10}/u" },
        "cig-word": { "rx": "/c\\.?i\\.?g\\.?/iu" },
@@ -93,10 +107,10 @@ For a code that follows a word saying what it is, such as `CIG 8841203A5F`.
    ```output
    Fornitura toner - saldo
    Fornitura toner
-   Fornitura toner 8841203A5F
+   Fornitura toner
    ```
 
-A code with no label is a `cig-code` but not a `cig`, so folding `cig` leaves it in place. If unlabelled codes matter, fold `cig-code` too. No construct says "with its label if there is one" yet: see [optional-labels](../decisions/optional-labels.md).
+A bare code is a `cig` and a `cig-code` on the same span, which make one node. The tag whose key comes first names it, so keep `cig` above `cig-code`. The node also keeps only the roles and the value of its own tag: if `cig-code` has a resolver, give `cig` one too.
 
 ## Add a part on the other side
 
@@ -181,7 +195,7 @@ For a row whose text is not yet the value you want, such as a date written `12/0
    const { conf, errors } = compile(data, { resolvers });
    ```
 
-A resolver must be pure: fewrd asks it once while finding and again while building the tree, and both times it sees the normalised text.
+A resolver must be pure, giving the same answer to the same row, since fewrd asks it while finding and again while building the tree. Both times it sees the normalised text.
 
 ## Let a vague tag give way
 
@@ -205,6 +219,8 @@ For two tags whose rows are equally long and overlap, where the tree should keep
 
 2. Fix each error at its path, such as `tags.price.search[0].from`. A tag with an error is left out and the others keep working, so one mistake never hides the rest.
 
-3. Open the conf with your texts in the playground, and check every gist: see [Try a conf live](try-a-conf-live.md).
+3. Open the conf with your texts in the playground, and check every gist: see [Try a conf live](try-a-conf-live.md). When a row you expected is not in the tree, hover its band to read what was in its way.
+
+4. Keep those texts, and check them at every change: see [Test a conf](test-a-conf.md).
 
 Every error `compile` can report is listed in [The conf](../reference/conf.md).

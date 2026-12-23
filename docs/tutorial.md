@@ -121,7 +121,7 @@ A **composed tag** grows from what another tag found. We make `ticket` grow back
    }
    ```
 
-   We also changed `version`. A cached chart is known by its text and its conf's version, so the version changes whenever the conf can find something new.
+   We also raised the number in `version`, as we do at every step. Anyone who stores what the conf found can then tell an old result from a new one.
 
 2. In `read.mjs`, fold `ticket` instead of `number`:
 
@@ -171,7 +171,14 @@ The `sep` tag finds the spaces and dashes between words. Its **fate**, `separato
    }
    ```
 
-2. Run `read.mjs` again. It is the same as in the last section:
+2. Run `read.mjs` again, as it is:
+
+   ```bash
+   node read.mjs
+   ```
+
+   <details>
+   <summary><code>read.mjs</code>, unchanged from the last section</summary>
 
    ```js
    import { compile, find, dom, gist } from 'fewrd';
@@ -186,9 +193,7 @@ The `sep` tag finds the spaces and dashes between words. Its **fate**, `separato
    console.log(JSON.stringify(gist(doc, (node) => fold.includes(node.tag))));
    ```
 
-   ```bash
-   node read.mjs
-   ```
+   </details>
 
    The output is:
 
@@ -306,5 +311,6 @@ We wrote a conf with two root tags, one composed tag, a separator and a resolver
 
 - To write a conf for your own texts, see [Write a conf](how-to/write-a-conf.md).
 - To watch a conf at work as you edit it, see [Try a conf live](how-to/try-a-conf-live.md).
+- To keep a conf working as it grows, see [Test a conf](how-to/test-a-conf.md).
 - For every key a conf can hold, see [The conf](reference/conf.md).
 - For why fewrd finds everything first and chooses later, see [How fewrd works](how-it-works.md).

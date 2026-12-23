@@ -12,17 +12,19 @@ A lesson: follow it from start to end.
 
 For a task you already have in mind.
 
-- [Write a conf](how-to/write-a-conf.md): find codes, take their labels, tidy the cuts, give rows values
+- [Write a conf](how-to/write-a-conf.md): find codes with or without their labels, tidy the cuts, give rows values
 - [Render the tree as HTML](how-to/render-html.md)
 - [Try a conf live](how-to/try-a-conf-live.md), in the playground or with `fewrd-play`
+- [Test a conf](how-to/test-a-conf.md): keep your texts as cases, and check their gists at every change
+- [Cache a chart](how-to/cache-a-chart.md): what to key it by, and when to drop it
 
 ## Reference
 
 What each part does, exactly.
 
-- [The conf](reference/conf.md): what a conf holds, its reserved names and its compile errors
+- [The conf](reference/conf.md): what a conf holds, its schema, its reserved names and its compile errors
 - [The rules of finding](reference/finding.md): what `find` does, and the chart it returns
-- [The tree](reference/tree.md): the `Node` type, and how selection makes one reading of the chart
+- [The tree](reference/tree.md): the `Node` type, how selection makes one reading of the chart, and `why` a row is not in it
 - [The rules of the fold](reference/fold.md): what `hidden` and `gist` drop, and how the fates tidy the cuts
 - [`mount`](reference/mount.md): the playground in a page of your own, and what it draws
 - [Glossary](glossary.md): every name fewrd uses, one name per thing
@@ -32,7 +34,7 @@ What each part does, exactly.
 
 Why fewrd is the way it is.
 
-- [How fewrd works](how-it-works.md): the two halves, in three paragraphs
+- [How fewrd works](how-it-works.md): the two halves, and the established pattern behind them
 - [Vision](vision.md): what fewrd is for, and what it deliberately is not
 - [Design principles](principles.md): how fewrd decides things
 - [Architecture](architecture.md): the modules, what crosses each boundary, the ceilings
@@ -41,4 +43,4 @@ Why fewrd is the way it is.
 
 ## Working on fewrd
 
-[CONTRIBUTING.md](../CONTRIBUTING.md) has the loop, the tests and how to add a domain. The rounds that built fewrd are recorded in [specs/](../specs/).
+[CONTRIBUTING.md](../CONTRIBUTING.md) has the loop, the tests, how to change the engine and how to add a domain. The rounds that built fewrd are recorded in [specs/](../specs/).

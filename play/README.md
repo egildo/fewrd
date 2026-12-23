@@ -4,7 +4,7 @@ Open a conf folder of your own in the [fewrd](https://codeberg.org/egildo/fewrd)
 
 A dev tool, packaged apart from `fewrd` so none of it ships with your code. It has no dependencies of its own: it serves the `fewrd` your project already has installed, and needs Node 22.13 or later.
 
-**Status:** not published to npm yet. Once it is, `npm install -D fewrd-play` and `npx fewrd-play path/to/folder --open`. Publishing it will compile `cli.ts` and `server.ts` into `play/dist/` with `tsc` (`prepack`), since Node does not strip types inside `node_modules`. Until then, run it from a checkout of the fewrd repository, whose loop runs TypeScript directly:
+**Status:** this is 0.2.0, which is not on npm yet. The `fewrd-play` there, 0.1.0, opens the books of fewrd 0.3.0 and does not read a conf. Once 0.2.0 is out, run `npm install -D fewrd-play` and `npx fewrd-play path/to/folder --open`. Publishing it will compile `cli.ts` and `server.ts` into `play/dist/` with `tsc` (`prepack`), since Node does not strip types inside `node_modules`. Until then, run it from a checkout of the fewrd repository, whose loop runs TypeScript directly:
 
 ```bash
 pnpm install
@@ -28,7 +28,7 @@ path/to/folder/
 [{ "name": "refund", "text": "Refund approved - SKU: abc-1234 - customer notified", "fold": ["sku"], "gist": "Refund approved - customer notified" }]
 ```
 
-`name` and `text` are required. `fold`, the tags folded when the case opens, and `gist`, the text that fold should give, are optional; with both, the playground says whether the gist matches. The folder holds one conf, named after the folder, and every case is found with it, so a case needs no `conf` field (one that names any other conf will not draw).
+`name` and `text` are required. `fold`, the tags folded when the case opens, and `gist`, the text that fold should give, are optional; with both, the playground says whether the gist matches, and you can [test the same cases](../docs/how-to/test-a-conf.md) from the command line. The folder holds one conf, named after the folder, and every case is found with it, so a case needs no `conf` field (one that names any other conf will not draw).
 
 **The resolvers** file is the first of `resolvers.ts`, `resolvers.mts`, `resolvers.js` and `resolvers.mjs` that exists. It exports `resolvers`, or a default export, mapping each name the conf's `resolve` uses to a function:
 
