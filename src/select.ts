@@ -13,7 +13,7 @@ type Candidate = { row: Row; weak: boolean; rank: number };
 const isEdge = (row: Row) => row[0] === '^' || row[0] === '$';
 
 // ponytail: the crossing test walks the boundaries inside the row (O(its length))
-// and the same-tag test scans the chosen rows of that tag; a composed row's
+// and the same-tag test scans the chosen rows and the twins of that tag; a composed row's
 // derivations are all enumerated, as in `find`. An interval tree if subjects grow.
 export function select(text: string, chart: Chart, conf: Conf<RegExp, Resolve>) {
   const copy = normalise(text);
@@ -123,6 +123,7 @@ export function select(text: string, chart: Chart, conf: Conf<RegExp, Resolve>) 
   // twin), so it is indexed by span, by tag, and by edge for the crossing test.
   const chosen: Row[] = [];
   const bySpan = new Map<number, Row>();
+  /** The chosen rows and the twins of each tag: both keep a row of their tag out of their span. */
   const byTag = new Map<string, Row[]>();
   /** The furthest end of the chosen rows starting at each boundary, and the earliest start of those ending there. */
   const reach = new Int32Array(m + 1).fill(-1);
@@ -142,23 +143,26 @@ export function select(text: string, chart: Chart, conf: Conf<RegExp, Resolve>) 
     for (let p = a + 1; p < b; p++) if (reach[p] > b || root[p] < a) return true;
     return false;
   };
+  function index(row: Row) {
+    const list = byTag.get(row[0]) ?? [];
+    byTag.set(row[0], list);
+    list.push(row);
+    trail.push(() => list.pop());
+  }
   function choose(row: Row) {
     const [, [a, b]] = row;
     const [reached, rooted] = [reach[a], root[b]];
-    const same = byTag.get(row[0]) ?? [];
-    byTag.set(row[0], same);
     chosen.push(row);
-    same.push(row);
     bySpan.set(spanKey(row), row);
     if (b > reached) reach[a] = b;
     if (a < rooted) root[b] = a;
     trail.push(() => {
       chosen.pop();
-      same.pop();
       bySpan.delete(spanKey(row));
       reach[a] = reached;
       root[b] = rooted;
     });
+    index(row);
   }
   function twin(row: Row, node: Row): true {
     if (twinOf.has(row)) return true;
@@ -171,6 +175,7 @@ export function select(text: string, chart: Chart, conf: Conf<RegExp, Resolve>) 
       list.pop();
       if (!list.length) also.delete(node);
     });
+    index(row);
     return true;
   }
 

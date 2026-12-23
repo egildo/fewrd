@@ -36,8 +36,14 @@ test('compile-never-throws: unknown tag inside an atom list', () =>
 test('compile-never-throws: both rx and search', () => oneError({ rx: '/a/u', search: [{ from: 'w', forward: [{ tag: 'w' }] }] }, 'tags.bad', /exactly one of rx and search/));
 test('compile-never-throws: neither rx nor search', () => oneError({}, 'tags.bad', /exactly one of rx and search/));
 test('compile-never-throws: both back and forward', () =>
-  oneError(search({ from: 'w', back: [{ tag: 'w' }], forward: [{ tag: 'w' }] }), 'tags.bad.search[0]', /exactly one of back and forward/));
-test('compile-never-throws: neither back nor forward', () => oneError(search({ from: 'w' }), 'tags.bad.search[0]', /exactly one of back and forward/));
+  oneError(search({ from: 'w', back: [{ tag: 'w' }], forward: [{ tag: 'w' }] }), 'tags.bad.search[0]', /at most one of back and forward/));
+test('a search with only from compiles', () => assert.deepEqual(errorsOf(conf({ w: W, t: search({ from: 'w' }) })), []));
+test('$schema is accepted and ignored', () => assert.deepEqual(errorsOf(conf({ w: W }, { $schema: './conf.schema.json' })), []));
+test('compile-never-throws: __proto__ is no tag and no role', () => {
+  const { errors } = compile(JSON.parse('{"version":"t@1","tags":{"__proto__":{"rx":"/a/u"}}}'));
+  assert.deepEqual(errors, [{ path: 'tags.__proto__', tag: '__proto__', message: '"__proto__" is reserved and cannot be declared as a tag' }]);
+  oneError(search({ from: 'w', forward: [{ tag: 'w', as: '__proto__' }] }), 'tags.bad.search[0].forward[0].as', /"__proto__" is reserved and cannot name a role/);
+});
 test('compile-never-throws: a pattern that is not /source/flags', () => oneError({ rx: 'abc' }, 'tags.bad.rx', /\/source\/flags/));
 test('compile-never-throws: a regex the engine rejects', () => oneError({ rx: '/(/u' }, 'tags.bad.rx'));
 test('compile-never-throws: an unknown %{NAME}', () => oneError({ rx: '/%{NOPE}/u' }, 'tags.bad.rx', /unknown pattern %\{NOPE\}/));

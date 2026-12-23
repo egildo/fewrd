@@ -18,7 +18,7 @@ export type Search<P = string> = { from: string; back?: Atom<P>[]; forward?: Ato
 export type Atom<P = string> =
   | { tag: string | string[]; as?: string; optional?: boolean }
   | { rx: P; as?: string; optional?: boolean };
-export type Resolve = (row: Readonly<Record<string, string>>) => string | null;
+export type Resolve = (row: { readonly value: string } & Readonly<Record<string, string>>) => string | null;
 export interface CompileError {
   path: string;
   tag?: string;
@@ -29,10 +29,12 @@ export interface CompileError {
 const RESERVED = ['^', '$', '*'];
 /** The tree's own tags: never declarable, and not in atoms either, since the chart never holds them. */
 const TREE = ['doc', 'text'];
+/** The one key a JavaScript object loses: neither a tag nor a role. */
+const LOST = '__proto__';
 /** `as` names the role a resolver reads; `value` is the row's own text. */
-const ROLE_RESERVED = ['value', ...RESERVED];
+const ROLE_RESERVED = ['value', LOST, ...RESERVED];
 const KEYS = {
-  conf: ['version', 'patterns', 'tags'],
+  conf: ['$schema', 'version', 'patterns', 'tags'],
   tag: ['rx', 'search', 'resolve', 'weak', 'fate'],
   search: ['from', 'back', 'forward'],
   atom: ['tag', 'rx', 'as', 'optional'],
@@ -134,7 +136,7 @@ function search(s: unknown, path: string, ctx: Ctx, errs: Errors): Search<RegExp
   unknownKeys(s, KEYS.search, path, errs);
   if (!isText(s.from)) errs.push({ path: `${path}.from`, message: 'must be a non-empty string (a tag name)' });
   else if (RESERVED.includes(s.from) || !ctx.declared.has(s.from)) errs.push({ path: `${path}.from`, message: `unknown tag "${s.from}"` });
-  if ('back' in s === 'forward' in s) errs.push({ path, message: 'must have exactly one of back and forward' });
+  if ('back' in s && 'forward' in s) errs.push({ path, message: 'must have at most one of back and forward' });
   const back = 'back' in s ? atoms(s.back, `${path}.back`, ctx, errs) : undefined;
   const forward = 'forward' in s ? atoms(s.forward, `${path}.forward`, ctx, errs) : undefined;
   if (errs.length > before) return;
@@ -206,7 +208,7 @@ export function compile(
   const tags: Record<string, Tag<RegExp, Resolve>> = {};
   for (const [name, t] of Object.entries(data.tags)) {
     const found: Errors = [];
-    if (RESERVED.includes(name) || TREE.includes(name)) found.push({ path: `tags.${name}`, message: `"${name}" is reserved and cannot be declared as a tag` });
+    if (RESERVED.includes(name) || TREE.includes(name) || name === LOST) found.push({ path: `tags.${name}`, message: `"${name}" is reserved and cannot be declared as a tag` });
     const compiled = tag(t, `tags.${name}`, ctx, found);
     for (const e of found) errors.push({ ...e, tag: name });
     if (!found.length && compiled) tags[name] = compiled;

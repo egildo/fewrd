@@ -325,3 +325,18 @@ test('passes-to-a-fixpoint: a row that only an atom can reach is found when the 
   };
   assert.deepEqual(run(tags, 'ab 1-2').x ?? [], [[0, 6]]);
 });
+
+test('a search with only from: its tag on the span of each from row', () => {
+  const tags = {
+    cig: { search: [{ from: 'code', back: [{ tag: 'sp', optional: true }, { tag: 'lbl', as: 'label' }] }, { from: 'code' }] },
+    code: { rx: '/[A-Z0-9]{4,}/u' }, lbl: { rx: '/cig/iu' }, sp: { rx: '/ /u' },
+  };
+  assert.deepEqual(run(tags, 'cig A123 B456').cig ?? [], [[0, 8], [4, 8], [9, 13]]);
+});
+
+test('a search with only from: the resolver may refuse, and a cycle stops', () => {
+  const short: Resolve = (p) => (p.value.length < 3 ? p.value : null);
+  assert.deepEqual(run({ w: { rx: '/[a-z]+/u' }, s: { resolve: 'short', search: [{ from: 'w' }] } }, 'ab cde', { short }).s ?? [], [[0, 2]]);
+  const cycle = run({ a: { search: [{ from: 'b' }, { from: 'w' }] }, b: { search: [{ from: 'a' }] }, w: { rx: '/[a-z]+/u' } }, 'xy');
+  assert.deepEqual([cycle.a ?? [], cycle.b ?? []], [[[0, 2]], [[0, 2]]]);
+});
