@@ -314,3 +314,14 @@ test('no composed row has an edge inside an expanded character', () => {
   assert.deepEqual(chart.c ?? [], []);
   assert.deepEqual(chart.d ?? [], [[0, 2]]);
 });
+
+test('passes-to-a-fixpoint: a row that only an atom can reach is found when the from row is old', () => {
+  // `x` starts from `w`, a root row, and needs `late`, which only pass two makes.
+  const tags = {
+    w: { rx: '/[a-z]+/u' }, sp: { rx: '/ /u' }, n: { rx: '/\\d/u' }, dash: { rx: '/-/u' },
+    mid: { search: [{ from: 'n', forward: [{ tag: 'dash' }] }] },
+    late: { search: [{ from: 'mid', forward: [{ tag: 'n' }] }] },
+    x: { search: [{ from: 'w', forward: [{ tag: 'sp' }, { tag: 'late' }] }] },
+  };
+  assert.deepEqual(run(tags, 'ab 1-2').x ?? [], [[0, 6]]);
+});

@@ -48,17 +48,31 @@ export function select(text: string, chart: Chart, conf: Conf<RegExp, Resolve>) 
   const derivations = new Map<Row, Derivation[]>();
   const values = new Map<Row, string>();
 
+  /** The rows inside a row, itself left out: `all` is sorted by start, so they lie in one stretch of it. */
+  function within(row: Row): Row[] {
+    const [lo, hi] = row[1];
+    let i = 0;
+    for (let j = all.length; i < j; ) {
+      const mid = (i + j) >> 1;
+      if (all[mid][1][0] < lo) i = mid + 1;
+      else j = mid;
+    }
+    const rows: Row[] = [];
+    for (; i < all.length && all[i][1][0] <= hi; i++) if (all[i][1][1] <= hi && all[i] !== row) rows.push(all[i]);
+    return rows;
+  }
+
   function derivationsOf(row: Row): Derivation[] {
     const known = derivations.get(row);
     if (known) return known;
     const [tag, [lo, hi]] = row;
     const def = conf.tags[tag];
-    const within = all.filter((r) => lo <= r[1][0] && r[1][1] <= hi && r !== row);
-    const ix = edges(within);
+    const ix = edges(within(row));
     const out: Derivation[] = [];
     let refused = false;
     for (const search of def.search ?? []) {
-      for (const from of within) {
+      // A search keeps the edge it grows away from, so its `from` row shares that edge with the row.
+      for (const from of (search.forward ? ix.starts.get(lo) : ix.ends.get(hi)) ?? []) {
         if (from[0] !== search.from) continue;
         derive(s, ix, valueOf, search, from, (a, b, roles, steps) => {
           if (a !== lo || b !== hi) return;

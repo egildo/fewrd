@@ -25,13 +25,13 @@ function insert<T>(list: T[], item: T, cmp: (a: T, b: T) => number): void {
   list.splice(lo, 0, item);
 }
 
-/** The tags a search reads: its `from` and every tag its atoms name. A `*` atom reads them all. */
+/** The tags a search's atoms name. A `*` atom reads them all. */
 const deps = new WeakMap<Search<RegExp>, readonly string[]>();
 function readsOf(search: Search<RegExp>): readonly string[] {
   let tags = deps.get(search);
   if (!tags) {
     const atoms = search.forward ?? search.back ?? [];
-    deps.set(search, (tags = [search.from, ...atoms.flatMap((a) => ('tag' in a ? a.tag : []))]));
+    deps.set(search, (tags = atoms.flatMap((a) => ('tag' in a ? a.tag : []))));
   }
   return tags;
 }
@@ -41,7 +41,8 @@ function readsOf(search: Search<RegExp>): readonly string[] {
  * resolves: that of its first derivation, by pass and then by order.
  *
  * The rows grow in place, sorted: a pass adds its rows once it is over. The next
- * one runs only the searches that read a tag the last one added to.
+ * one runs a search from every `from` row when a tag its atoms name grew, and only
+ * from the new `from` rows when no such tag did: the old ones gave all they had.
  * ponytail: each insert is a splice, O(rows); fine at subject length.
  */
 export function passes(
@@ -92,14 +93,15 @@ export function passes(
 
   const first: Row[] = [['^', [0, 0]], ['$', [m, m]], ...roots];
   for (const row of first.sort(byRow)) add(row);
-  let grew = new Set(spans.keys());
+  /** The rows the last pass added, by tag. */
+  let grew: ReadonlyMap<string, readonly Span[]> = spans;
   while (grew.size) {
     const found: Row[] = [];
     for (const tag of names) {
       const def = conf.tags[tag];
       for (const search of def.search ?? []) {
-        if (!readsOf(search).some((t) => t === '*' || grew.has(t))) continue;
-        for (const span of spans.get(search.from) ?? []) {
+        const from = readsOf(search).some((t) => t === '*' || grew.has(t)) ? spans : grew;
+        for (const span of from.get(search.from) ?? []) {
           derive(s, ix, roleOf, search, [search.from, span], (lo, hi, roles) => {
             if (!isBoundary(at, lo) || !isBoundary(at, hi)) return;
             if (def.resolve) {
@@ -114,8 +116,14 @@ export function passes(
         }
       }
     }
-    grew = new Set();
-    for (const row of found.sort(byRow)) if (add(row)) grew.add(row[0]);
+    const fresh = new Map<string, Span[]>();
+    for (const row of found.sort(byRow)) {
+      if (!add(row)) continue;
+      const list = fresh.get(row[0]);
+      if (list) list.push(row[1]);
+      else fresh.set(row[0], [row[1]]);
+    }
+    grew = fresh;
   }
   return { rows: ix.all, valueOf: ([tag, [a, b]]) => values.get(key(tag, a, b)) };
 }
