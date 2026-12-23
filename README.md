@@ -9,9 +9,9 @@
 
 [![npm](https://img.shields.io/npm/v/fewrd?style=flat-square&color=78C4B6)](https://www.npmjs.com/package/fewrd)
 ![dependencies: 0](https://img.shields.io/badge/dependencies-0-78C4B6?style=flat-square)
-![core: 7.0 kB gzip](https://img.shields.io/badge/core-7.0%20kB%20gzip-78C4B6?style=flat-square)
+![core: 7.7 kB gzip](https://img.shields.io/badge/core-7.7%20kB%20gzip-78C4B6?style=flat-square)
 ![types: strict](https://img.shields.io/badge/types-strict-78C4B6?style=flat-square)
-![tests: 265 passing](https://img.shields.io/badge/tests-265%20passing-78C4B6?style=flat-square)
+![tests: 331 passing](https://img.shields.io/badge/tests-331%20passing-78C4B6?style=flat-square)
 [![license: MIT](https://img.shields.io/badge/license-MIT-78C4B6?style=flat-square)](LICENSE)
 
 </div>
@@ -34,13 +34,16 @@ Nothing was thrown away. The protocol is still there as `0018842` and the date a
 
 while the amount reads as `1250.00 USD` and the due date as `2026-10-15`.
 
-You describe what recurs in a **conf**, a JSON file of named patterns that a domain expert can read and edit. fewrd does the rest in two halves:
+You describe what recurs in a **conf**, a JSON file of named patterns that a domain expert can read and edit, with a schema that lets the editor complete and check it. fewrd does the rest in two halves, one that finds everything and one that chooses:
 
 ```
 text + conf  →  find  →  chart      every row every pattern can see, nothing chosen   (cacheable)
 chart        →  dom   →  tree       one reading: nodes, values, roles, water
 tree + fold  →  gist  →  text       what the reader keeps, punctuation tidied
+chart        →  why   →  reasons    what became of each row, and which row decided it
 ```
+
+There is no model and no score: a row is there because a pattern matched or a search built it, so every result can be explained by reading the conf.
 
 Rendering the tree is yours. fewrd stops at data.
 
@@ -80,7 +83,7 @@ A conf names **tags**, the kinds of thing to find. A **root tag** is found by a 
 Compile it once, with the functions it names, then find in any text:
 
 ```ts
-import { compile, find, dom, gist } from 'fewrd';
+import { compile, find, dom, gist, why } from 'fewrd';
 import data from './shop.json' with { type: 'json' };
 
 const { conf, errors } = compile(data, { resolvers: { upper: (p) => p.value.toUpperCase() } });
@@ -119,10 +122,24 @@ Refund approved - SKU: abc-1234 - customer notified
 
 `value` is what the `upper` resolver made of the row, and `attrs.label` is the node the search took for the atom it called `label`. Folding `sku` dropped the labelled code and one of the two dashes that were left side by side; folding nothing gives the text back.
 
+When the tree surprises you, ask `why` about any row of the chart. The `- ` before `SKU` is not in the tree because it lies inside the longer ` - `:
+
+```ts
+console.log(why(text, chart, conf).find(({ row: [tag, [start]] }) => tag === 'sep' && start === 16));
+```
+
+```output
+{
+  row: [ 'sep', [ 16, 18 ] ],
+  outcome: 'inside',
+  by: [ 'sep', [ 15, 18 ] ]
+}
+```
+
 ## Documentation
 
 - **Tutorial:** [your first conf](docs/tutorial.md), one tag at a time.
-- **How-to guides:** [write a conf](docs/how-to/write-a-conf.md); [render the tree as HTML](docs/how-to/render-html.md); [try a conf live](docs/how-to/try-a-conf-live.md), in the playground or with `fewrd-play`.
+- **How-to guides:** [write a conf](docs/how-to/write-a-conf.md); [render the tree as HTML](docs/how-to/render-html.md); [try a conf live](docs/how-to/try-a-conf-live.md), in the playground or with `fewrd-play`; [test a conf](docs/how-to/test-a-conf.md); [cache a chart](docs/how-to/cache-a-chart.md).
 - **Reference:** [the conf](docs/reference/conf.md), [the rules of finding](docs/reference/finding.md), [the tree](docs/reference/tree.md), [the rules of the fold](docs/reference/fold.md), [`mount`](docs/reference/mount.md) and the [glossary](docs/glossary.md).
 - **Explanation:** [how fewrd works](docs/how-it-works.md), the [vision](docs/vision.md) and the [architecture](docs/architecture.md).
 
