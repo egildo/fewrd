@@ -15,7 +15,7 @@ The work of [plan.md](plan.md), in order, for someone who has read the plan and 
 
 A, then B, then C and D. C and D share no file and can run at the same time, each in its own worktree cut from B's last commit, so that neither sees the other half-done. Nothing else can run in parallel: A, B and C all edit `src/select.ts`, the glossary and the architecture.
 
-**The prototype.** The finished engine, with every test below passing, is in `/private/tmp/claude-501/s/006888795475/scratchpad/review/`. That is a temporary folder: if it is gone, the rules in this file are enough to write the code again.
+**The prototype.** The engine was first finished as a prototype in a temporary folder, now deleted. Paths such as `merged/` and scripts such as `diff.ts` refer to it; the rules in this file are enough to write the code again.
 
 | folder | holds |
 |---|---|
