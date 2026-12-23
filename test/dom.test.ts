@@ -288,6 +288,17 @@ test('leaves-partition-text: astral characters and a collapsed run', () => {
   assert.deepEqual(doc.children.filter((n) => n.tag === 'w').map((n) => [n.start, n.end]), [[3, 5], [8, 10]]);
 });
 
+test('a role takes the value find gave the row, not that of the first search in order', () => {
+  const tags = {
+    w: rx('[a-z]+'), sp: rx(' '), bang: rx('!'),
+    p: { search: [{ from: 'w', forward: [{ tag: 'sp' }, { tag: 'w' }] }] },
+    x: { resolve: 'k', search: [{ from: 'p', forward: [{ tag: 'sp' }, { tag: 'w', as: 'k' }] }, { from: 'w', forward: [{ tag: 'sp', as: 'k' }, { tag: 'w' }, { tag: 'sp' }, { tag: 'w' }] }] },
+    y: { resolve: 'space', search: [{ from: 'bang', back: [{ tag: 'x', as: 'v' }] }] },
+  };
+  const { doc } = build(tags, 'a b c!', { k: (r) => r.k ?? null, space: (r) => (r.v === ' ' ? 'ok' : null) });
+  assert.deepEqual([doc.children[0].tag, doc.children[0].value], ['y', 'ok']);
+});
+
 test('dom reads the chart find made when an expanded character follows a resolved row', () => {
   const tags = { d: { rx: '/\\d+/u', resolve: 'num' }, w: rx('[a-z]+') };
   const { doc } = build(tags, '12… 34😀 56½', { num: (r) => (/^\d+$/.test(r.value) ? r.value : null) });

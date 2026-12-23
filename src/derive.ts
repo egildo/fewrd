@@ -83,7 +83,7 @@ export function derive(
     const wants = (tag: string) => names.includes('*') || names.includes(tag);
     const take = (row: Row, roles: Roles, steps: readonly Step[]) => {
       const [s, e] = row[1];
-      go(i + 1, forward ? e : s, forward ? lo : s, forward ? e : hi, bind(roles, atom.as, valueOf(row)), [...steps, { row, ...(atom.as !== undefined && { as: atom.as }) }]);
+      go(i + 1, forward ? e : s, forward ? lo : s, forward ? e : hi, atom.as === undefined ? roles : bind(roles, atom.as, valueOf(row)), [...steps, { row, ...(atom.as !== undefined && { as: atom.as }) }]);
     };
     if (!pending) {
       for (const row of (forward ? ix.starts : ix.ends).get(cursor) ?? []) if (wants(row[0])) take(row, roles, steps);
