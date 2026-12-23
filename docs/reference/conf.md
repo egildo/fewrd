@@ -4,12 +4,12 @@ A conf is JSON, so it diffs, reviews and validates like any config. Its top leve
 
 | key | holds |
 |---|---|
-| `version` | Required. Keys a cached chart: change it whenever a change to the conf can change what `find` returns. |
+| `version` | Required. Keys a cached chart: change it whenever a change to the conf, or to a resolver, can change what `find` returns. |
 | `patterns` | Named regular-expression sources, spliced into other patterns as `%{NAME}`. |
 | `tags` | Required. A map from tag name to tag. Its key order is a priority, read in one place only (below). |
 | `$schema` | Where the conf's schema is, for the editor. `compile` ignores it. |
 
-**The schema** ships with the package. With `"$schema": "./node_modules/fewrd/conf.schema.json"` in the conf, the path being relative to the conf's own folder, an editor that reads JSON Schema completes the keys and marks a wrong one as you type. It cannot see an unknown tag, resolver or pattern name, a pattern that does not compile or atoms in an order that cannot work: `compile` does, and has the last word.
+**The schema** ships with the package. With `"$schema": "./node_modules/fewrd/conf.schema.json"` in the conf, a path relative to the conf's own folder, an editor that reads JSON Schema completes the keys and marks a wrong one as you type. It cannot see an unknown tag, resolver or pattern name, a pattern that does not compile or atoms in an order that cannot work: `compile` does, and has the last word.
 
 **Patterns** are regex literals in a string, `"/source/flags"`, and JSON doubles the backslashes. `%{NAME}` splices in a named pattern as one group, so an `a|b` inside never leaks out, and named patterns may use each other. `%\{` is a literal `%{`. A named pattern inside a `[…]` character class is not supported.
 
@@ -41,7 +41,7 @@ Either kind may carry `"as": "name"`, which binds what the atom took to a **role
 
 **Reserved names.** `^` is the start of the text, a row at `(0,0)`; `$` is its end, a row at `(n,n)`; `*` is any tag. All three are usable in atoms and none can be declared. `doc` and `text` are the tree's own tags (its root, and the text no row covers): they cannot be declared either, nor used in atoms. A role may not be called `value`, `^`, `$` or `*`. `__proto__` is no tag and no role either, since a JavaScript object loses that key.
 
-**`resolve`** names a function you pass to `compile`, the only code a conf ever reaches. A **resolver** gets `{ value, ...roles }`, where `value` is the row's own text and each role is the value of the row its atom took if that row's tag resolves, its text otherwise. It returns a string, the row's value, or `null` for "not this tag after all". Resolvers see the normalised text (NFKC, dashes as `-`, straight quotes, every run of whitespace as one space), and they must be pure, since both halves ask them. Nothing in the JSON is evaluated.
+**`resolve`** names a function you pass to `compile`, the only code a conf ever reaches. A **resolver** gets `{ value, ...roles }`, where `value` is the row's own text and each role is what its atom took: the value of the row if its tag resolves, the text otherwise. It returns a string, the row's value, or `null` for "not this tag after all". Resolvers see the [normalised text](finding.md), and they must be pure, since both halves ask them. Nothing in the JSON is evaluated.
 
 **`weak`** and **`fate`** are read only when `dom` chooses. A `weak` tag's rows fill only what the others leave. `fate` marks a tag the fold treats specially:
 
@@ -83,6 +83,6 @@ tags.price.search[0].forward[0].optinal (price): unknown key "optinal"
 [ 'cur' ]
 ```
 
-The other errors it reports: a tag with both or neither of `rx` and `search`, a search with both `back` and `forward`, a pattern that is not `/source/flags` or that the regex engine rejects, a circular `%{NAME}`, a reserved name declared as a tag or used as a role, a `fate` that is none of the three, a wrong type, an optional outermost atom, and two regex atoms that could meet.
+The other errors it reports: a missing `version` or `tags`, a pattern name that is not letters, digits and `_`, a tag with both or neither of `rx` and `search`, a search with both `back` and `forward`, a pattern that is not `/source/flags` or that the regex engine rejects, a circular `%{NAME}`, a reserved name declared as a tag or used as a role, a `fate` that is none of the three, a wrong type, an optional outermost atom, and two regex atoms that could meet.
 
 </details>

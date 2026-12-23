@@ -13,7 +13,7 @@ text ──normalise──▶ copy + boundary map (at)
         find:  root scan ─▶ pass ─▶ pass ─▶ … ─▶ fixpoint     (derive on the copy)
                          │   spans mapped back through at, once
                          ▼
-                       Chart            JSON; cacheable by (text, conf.version)
+                       Chart            JSON; cacheable by (text, conf.version, fewrd version)
                          │
 text + Chart + Conf ─────┤
                          ▼
@@ -27,6 +27,8 @@ Fold ────────────────────┤
                          ▼
         hidden(doc, fold) ─▶ Set<Node>          gist(doc, fold) ─▶ string
 ```
+
+`why` takes what `dom` takes and stops after selection: it returns what the walk did with each row, and builds no tree.
 
 ## The modules
 
@@ -46,16 +48,23 @@ Each file in `src/` owns one job. Only `Chart` is a class.
 - `grid.ts`: The playground's pure parts: wrapping, lanes, per-line segments, the tree as lines, the greyed spans, the band palette slots, the popover's lines from a `Why`. Internal; the playground and its tests import it.
 - `index.ts`: The main entry: re-exports `conf.ts`, `chart.ts`, `find.ts`, `dom.ts`, `why.ts` and `fold.ts`.
 
-Outside `src/`: `bench.ts`, which times `find` and `dom` apart over a `fewrd-play` conf folder and a file of texts (`node bench.ts <conf-dir> [texts]`), `confs/` holds the two domain confs as JSON with their resolvers in TypeScript (a domain is added there and in `cases/`, never by changing `src/`), `cases/` their cases, `playground/` the page `pnpm dev` serves, and `play/` the separate `fewrd-play` package (`cli.ts`, the command; `server.ts`, a localhost server for one conf folder).
+Outside `src/`:
+
+- `conf.schema.json`: The schema of a conf, published with the package. `test/schema.test.ts` holds it to the verdicts of `compile`.
+- `confs/` and `cases/`: The two domain confs as JSON, with their resolvers in TypeScript, and their cases. A domain is added there, never by changing `src/`.
+- `test/`: What each file proves is in [CONTRIBUTING.md](../CONTRIBUTING.md#tests).
+- `bench.ts`: Times `find` and `dom` apart over a `fewrd-play` conf folder and a file of texts.
+- `playground/`: The page `pnpm dev` serves.
+- `play/`: The separate `fewrd-play` package: `cli.ts`, the command, and `server.ts`, a localhost server for one conf folder.
 
 ## What is public
 
-The package has two entries, and nothing else is importable:
+The package has two entries, and no other module can be imported:
 
 - `fewrd` (`src/index.ts`): `compile`, `find`, `dom`, `why`, `hidden`, `gist`, `Chart`, `rel`, `edges`, and the types `Conf`, `Tag`, `Search`, `Atom`, `Fate`, `Resolve`, `CompileError`, `Span`, `Row`, `Edges`, `AllenRelation`, `Node`, `Why`, `Fold`.
 - `fewrd/playground` (`src/playground.ts`): `mount`, `PlaygroundCase`, `PlaygroundConf`.
 
-`derive.ts`, `grid.ts`, `normalise.ts`, `passes.ts` and `select.ts` are internal: bundled where they are used, never exported. The confs, cases and playground page stay in the repository and are not published.
+`derive.ts`, `grid.ts`, `normalise.ts`, `passes.ts` and `select.ts` are internal: bundled where they are used, never exported. `conf.schema.json` is published as a file for editors, not as an entry. The confs, cases and playground page stay in the repository.
 
 ## What crosses each boundary
 
@@ -128,4 +137,4 @@ Simplifications that are right at subject length and wrong past it. Each is mark
 - a twin-rule table, per-pair rules for twins;
 - `glued`, a root match allowed to cut a word;
 - HTML output from fewrd, which [the vision](vision.md) excludes today: taking it up means amending the vision first;
-- publishing `fewrd-play`: it is 0.2.0 in the repository and not on npm; putting it there is its own act.
+- publishing `fewrd-play` 0.2.0: npm has 0.1.0, which opens the books of fewrd 0.3.0; replacing it is its own act.

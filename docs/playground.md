@@ -1,10 +1,10 @@
 # The playground's design
 
-The playground is where a conf author sees what a conf does to real text: every row of the chart on the characters it covers, the tree `dom` chose, and the gist under a fold. This is its design as it stands after three rounds of review in September 2026; how to open and use it is in [Try a conf live](how-to/try-a-conf-live.md), and what each control does in [`mount`](reference/mount.md#what-it-draws), and the code is `src/playground.ts` with its geometry in `src/grid.ts`.
+The playground is where a conf author sees what a conf does to real text: every row of the chart on the characters it covers, the tree `dom` chose, and the gist under a fold. This is its design. How to open and use it is in [Try a conf live](how-to/try-a-conf-live.md), what each control does is in [`mount`](reference/mount.md#what-it-draws), and the code is `src/playground.ts`, with its pure parts in `src/grid.ts`.
 
 ## Core choices
 
-**The case is the page.** One case shows at a time. A sticky bar holds the conf button (below 1700 px), the word fewrd, ‹, `n / 21`, ›, a jump menu grouped by conf, and a theme switch. ← and → step through the cases unless focus is in a text field or a menu.
+**The case is the page.** One case shows at a time. A sticky bar holds the conf button (below 1700 px), the word fewrd, ‹, a counter such as `3 / 23`, ›, a jump menu grouped by conf, and a theme switch. ← and → step through the cases unless focus is in a text field or a menu.
 
 **A span is a distance.** The text sits on a character grid in JetBrains Mono, ligatures off, one character to a `1ch` cell, wrapped at spaces to as many columns as the card holds, measured in the grid's own font. Monospace is used only where positions must be legible, the grid and the conf editor; everything else is Inter, with tabular figures for spans.
 
@@ -74,7 +74,8 @@ The chips of tags in the tree come first, in conf order. Reset appears once the 
 - Broken JSON: a red border on the editor, "Invalid JSON. Showing the last good chart." with the parser's message, and the grid dimmed.
 - Compile errors: "n errors in the conf. The tags that compiled are drawn.", then one line per error, `path (tag): message`.
 - A tree that could not be built: "No gist: the tree could not be built.", and the error in place of the tree.
-- Unknown conf: "No conf named x." No cases: "No cases to show."
+- A text `find` failed on: "Could not find:" and the error.
+- Unknown conf: "No conf named “x”." No cases: "No cases to show."
 
 ## Tokens
 

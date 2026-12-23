@@ -63,7 +63,7 @@ A chart is a `Chart`, a map from tag to its rows, and nothing else: no values, n
 - it is immutable: `chart.with(rows)` returns a new chart and shares the tag lists it did not touch;
 - `Chart.from(chart.toJSON())` is the same chart, and the JSON form (tags in code-unit order) survives `JSON.stringify` and `JSON.parse` unchanged.
 
-Because it depends on the text and the conf only, you can cache a chart by the text and `conf.version`, and build any number of trees from it. It answers a few questions:
+Because it depends on the text and the conf only, you can [cache a chart](../how-to/cache-a-chart.md) by the text, `conf.version` and the version of fewrd, whose rules a release may correct, and build any number of trees from it. It answers a few questions:
 
 | query | answers |
 |---|---|
@@ -72,6 +72,7 @@ Because it depends on the text and the conf only, you can cache a chart by the t
 | `spans(tag)`, `all()`, `size()` | one tag's rows; every row in position order; how many rows there are, `^` and `$` included |
 | `edges()` | every row laid out by where it starts and where it ends, the question the matcher asks. `edges(rows)` does the same for any subset |
 | `with(rows)`, `toJSON()`, `Chart.from(json)` | a new chart with rows added; the plain form; the chart back from it |
+| `Chart.empty(n)` | the chart of a text `n` long with no rows but `^` and `$`, to build one by hand |
 | `rel(a, b)` | the **Allen relation** of one span to another: one of thirteen names for how two intervals sit (`before`, `meets`, `overlaps`, `starts`, `during`, `finishes`, `equals` and their inverses). The text's edges meet the rows that touch them |
 
 <details>

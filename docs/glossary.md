@@ -5,7 +5,8 @@ The closed vocabulary of fewrd: one name per thing, the name the code uses. A te
 ## The conf
 
 - **conf**: What recurs in a domain, written as JSON: `version`, `patterns`, `tags`. The data form and the compiled form share one type. `Conf` in `src/conf.ts`.
-- **version**: A conf's required label, such as `it-pa@5`. It keys a cached chart, so it changes whenever a change to the conf can change a chart. `Conf.version`.
+- **version**: A conf's required label, such as `it-pa@5`. It keys a cached chart, with the text and the version of fewrd, so it changes whenever a change to the conf can change a chart. `Conf.version`.
+- **schema**: A description of what a conf may hold, in the JSON Schema format, which an editor reads to complete and check one. It cannot check names or patterns; `compile` does. `conf.schema.json`, named by a conf's `$schema` key.
 - **pattern**: A regular expression written as a string, `"/source/flags"`. A named pattern lives under `patterns` and is spliced into others as `%{NAME}`. `expand` and `pattern` in `src/conf.ts`.
 - **tag**: A named kind of thing to find, one key of `tags`, with exactly one of `rx` and `search`. `Tag` in `src/conf.ts`.
 - **root tag**: A tag with `rx`: its rows are the matches of its pattern. Found in pass zero, `roots` in `src/find.ts`.

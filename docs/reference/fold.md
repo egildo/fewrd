@@ -1,6 +1,6 @@
 # The rules of the fold
 
-A **fold** is a function from a node to a boolean, the reader's policy: `true` for a node to fold away. `hidden(doc, fold)` returns the set of nodes the condensed view drops, and `gist(doc, fold)` the text of the leaves that are not in it. The policy is never asked about `doc`. Four rules apply, in this order, each seeing what the ones before it hid. The examples use this conf:
+A **fold** is a function from a node to a boolean, the reader's policy: `true` for a node to fold away. `hidden(doc, fold)` returns the set of nodes the condensed view drops, and `gist(doc, fold)` the text of the leaves that are not in it. The policy is never asked about `doc`, and it sees a node, not its twins: a policy that tests `node.tag` does not see a tag in `node.also`, so test both if a twin should fold its node. Four rules apply, in this order, each seeing what the ones before it hid. The examples use this conf:
 
 ```json
 {
