@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Chart, compile, find } from '../src/index.ts';
+import { Chart, compile, dom, find } from '../src/index.ts';
 import { itPa, itPaResolvers } from '../confs/it-pa.ts';
 import data from '../confs/it-pa.json' with { type: 'json' };
 import cases from '../cases/it-pa.json' with { type: 'json' };
@@ -104,3 +104,9 @@ for (const { name, text } of cases) {
     assert.equal(JSON.stringify(find(text, reversed)), JSON.stringify(chart));
   });
 }
+
+test('italian-conf: a date before an expanded character keeps its value', () => {
+  const text = 'Prot. n. 0018842 del 12/09/2026… - Saldo';
+  const [dated] = dom(text, find(text, itPa), itPa).children;
+  assert.deepEqual(dated.children.filter((n) => n.tag === 'date').map((n) => [text.slice(n.start, n.end), n.value]), [['12/09/2026', '2026-09-12']]);
+});

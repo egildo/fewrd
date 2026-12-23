@@ -307,3 +307,10 @@ test('quickstart: a conf by hand', () => {
     '{"$":[[5,5]],"^":[[0,0]],"list":[[0,3],[0,5],[2,5]],"n":[[0,1],[2,3],[4,5]],"sp":[[1,2],[3,4]]}',
   );
 });
+
+test('no composed row has an edge inside an expanded character', () => {
+  const tags = { a: { rx: '/a/u' }, c: { search: [{ from: 'a', forward: [{ rx: '/\\./u' }] }] }, d: { search: [{ from: 'a', forward: [{ rx: '/\\.+/u' }] }] } };
+  const chart = run(tags, 'a…');
+  assert.deepEqual(chart.c ?? [], []);
+  assert.deepEqual(chart.d ?? [], [[0, 2]]);
+});

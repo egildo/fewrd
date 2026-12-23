@@ -287,3 +287,9 @@ test('leaves-partition-text: astral characters and a collapsed run', () => {
   const doc = build({ w: rx('[a-z]+') }, '😀 ab   cd').doc;
   assert.deepEqual(doc.children.filter((n) => n.tag === 'w').map((n) => [n.start, n.end]), [[3, 5], [8, 10]]);
 });
+
+test('dom reads the chart find made when an expanded character follows a resolved row', () => {
+  const tags = { d: { rx: '/\\d+/u', resolve: 'num' }, w: rx('[a-z]+') };
+  const { doc } = build(tags, '12… 34😀 56½', { num: (r) => (/^\d+$/.test(r.value) ? r.value : null) });
+  assert.deepEqual(doc.children.filter((n) => n.tag === 'd').map((n) => n.value), ['12', '34']);
+});

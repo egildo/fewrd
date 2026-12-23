@@ -7,7 +7,7 @@
 import { edges, rel, type Chart, type Row, type Span } from './chart.ts';
 import type { Conf, Fate, Resolve } from './conf.ts';
 import { derive, type Step } from './derive.ts';
-import { normalise } from './normalise.ts';
+import { isBoundary, normalise } from './normalise.ts';
 
 export type Node = {
   /** A conf tag, or reserved: 'doc' (the root), 'text' (water). */
@@ -53,15 +53,9 @@ export function dom(text: string, chart: Chart, conf: Compiled): Node {
   const { text: s, at } = normalise(text);
   const m = s.length;
 
-  // The chart's spans are original; the matcher works on the copy. An original
-  // start goes to the first copy boundary with that offset, an end to the last.
-  // ponytail: a row edge that `find` placed inside an NFKC expansion is not recovered.
-  const first = new Int32Array(text.length + 1).fill(-1);
-  const last = new Int32Array(text.length + 1).fill(-1);
-  for (let j = 0; j < at.length; j++) {
-    if (first[at[j]] < 0) first[at[j]] = j;
-    last[at[j]] = j;
-  }
+  // The chart's spans are original; the matcher works on the copy.
+  const place = new Int32Array(text.length + 1).fill(-1);
+  for (let j = 0; j <= m; j++) if (isBoundary(at, j)) place[at[j]] = j;
   const rank = new Map(Object.keys(conf.tags).map((t, i) => [t, i]));
   const all: Row[] = [];
   const candidates: Candidate[] = [];
@@ -71,8 +65,8 @@ export function dom(text: string, chart: Chart, conf: Compiled): Node {
     else {
       const r = rank.get(tag);
       if (r === undefined) throw new Error(`the chart has rows of "${tag}", which the conf does not declare`);
-      const lo = first[a] ?? -1;
-      const hi = last[b] ?? -1;
+      const lo = place[a] ?? -1;
+      const hi = place[b] ?? -1;
       if (lo < 0 || hi < 0) throw new Error(`${tag} (${a},${b}) is not on a boundary of the text: is this the chart of another text?`);
       const row: Row = [tag, [lo, hi]];
       all.push(row);

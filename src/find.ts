@@ -5,21 +5,20 @@
 import { Chart, type Edges, type Span } from './chart.ts';
 import type { Conf, Resolve, Search } from './conf.ts';
 import { derive, pinned, type Row } from './derive.ts';
-import { normalise } from './normalise.ts';
+import { isBoundary, normalise, type Normal } from './normalise.ts';
 
 type Compiled = Conf<RegExp, Resolve>;
 
-const WORD = /[\p{L}\p{N}]/u;
-const isWord = (s: string, i: number) => {
-  const c = s.charCodeAt(i); // NaN past either end
-  if (Number.isNaN(c)) return false;
-  if (c < 0x80) return (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122);
-  return WORD.test(s[i]);
-};
-/** A match may not start inside a word: its first char is a word char and so is the one before. */
-const cutsWordAtStart = (s: string, start: number) => isWord(s, start) && isWord(s, start - 1);
-/** …nor end inside one. */
-const cutsWordAtEnd = (s: string, end: number) => isWord(s, end - 1) && isWord(s, end);
+const INSIDE_WORD = /(?<=[\p{L}\p{N}])(?=[\p{L}\p{N}])/uy;
+const ascii = (c: number) => (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122);
+/** The word guard: a match may not have an edge between two letters or digits. */
+function cutsWord(s: string, i: number): boolean {
+  const a = s.charCodeAt(i - 1); // NaN past either end
+  const b = s.charCodeAt(i);
+  if (a < 0x80 && b < 0x80) return ascii(a) && ascii(b);
+  INSIDE_WORD.lastIndex = i;
+  return INSIDE_WORD.test(s);
+}
 
 const byName = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 const bySpan = (a: Span, b: Span) => a[0] - b[0] || a[1] - b[1];
@@ -51,8 +50,9 @@ function readsOf(search: Search<RegExp>): readonly string[] {
 }
 
 /** Pass zero: every match of every root tag, overlapping ones included. */
-function roots(text: string, conf: Compiled, key: (tag: string, a: number, b: number) => number, values: Map<number, string>): Row[] {
+function roots({ text, at }: Normal, conf: Compiled, key: (tag: string, a: number, b: number) => number, values: Map<number, string>): Row[] {
   const rows: Row[] = [];
+  const edge = (i: number) => isBoundary(at, i) && !cutsWord(text, i);
   for (const [tag, def] of Object.entries(conf.tags)) {
     if (!def.rx) continue;
     const re = pinned(def.rx, 'scan');
@@ -62,7 +62,7 @@ function roots(text: string, conf: Compiled, key: (tag: string, a: number, b: nu
       const end = start + m[0].length;
       // Resume one code point after the start, so overlapping matches are found.
       re.lastIndex = start + (text.codePointAt(start)! > 0xffff ? 2 : 1);
-      if (end === start || cutsWordAtStart(text, start) || cutsWordAtEnd(text, end)) continue;
+      if (end === start || !edge(start) || !edge(end)) continue;
       if (def.resolve) {
         const value = def.resolve({ value: m[0] });
         if (value === null) continue;
@@ -82,7 +82,8 @@ function roots(text: string, conf: Compiled, key: (tag: string, a: number, b: nu
  * ponytail: each insert is a splice, O(rows); fine at subject length.
  */
 export function find(text: string, conf: Compiled): Chart {
-  const { text: s, at } = normalise(text);
+  const copy = normalise(text);
+  const { text: s, at } = copy;
   const m = s.length;
   // Searches run in code-unit order of their tag's name, so "first derivation" does not depend on key order.
   const names = Object.keys(conf.tags).sort();
@@ -116,7 +117,7 @@ export function find(text: string, conf: Compiled): Chart {
     return true;
   };
 
-  const first: Row[] = [['^', [0, 0]], ['$', [m, m]], ...roots(s, conf, key, values)];
+  const first: Row[] = [['^', [0, 0]], ['$', [m, m]], ...roots(copy, conf, key, values)];
   for (const row of first.sort(byRow)) add(row);
   let grew = new Set(spans.keys());
   while (grew.size) {
@@ -127,6 +128,7 @@ export function find(text: string, conf: Compiled): Chart {
         if (!readsOf(search).some((t) => t === '*' || grew.has(t))) continue;
         for (const span of spans.get(search.from) ?? []) {
           derive(s, ix, valueOf, search, [search.from, span], (lo, hi, roles) => {
+            if (!isBoundary(at, lo) || !isBoundary(at, hi)) return;
             if (def.resolve) {
               // A row already accepted keeps its first value; no need to ask again.
               if (values.has(key(tag, lo, hi))) return;
