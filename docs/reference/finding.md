@@ -2,23 +2,26 @@
 
 These six rules are the whole of what `find(text, conf)` does. It matches on a normalised copy of the text (NFKC, every dash as `-`, straight quotes, every run of whitespace as one space), so a pattern can say `-` and mean any dash, and it maps every span back to your string once, at the end.
 
+A character is normalised with the marks on it, so `e` followed by U+0301 is `é`, however it was typed. A pattern is matched as it is written, against the copy: write `-`, `'`, `...` and `No`, since `–`, `’`, `…` and `№` are never in it, and type an accented letter as one character.
+
 Each example gives a conf fragment and a text, then the rows it yields (without `^` and `$`). The fragments are shorthand: `from n, back [sp optional, cur]` stands for `{ "from": "n", "back": [{ "tag": "sp", "optional": true }, { "tag": "cur" }] }`, `rx /…/` for a regex atom, and `as x` for a role. The root tags the fragments lean on are `n` `/\d+/`, `w` `/[a-z]+/`, `sp` a single space, `cur` `/€/` (`/[€$]/` where both signs appear), `num` `/#\d+/`, `lbl` `/ref/` and `said` `/said:/`.
 
-**Every match of every root tag is a row.** A root tag's pattern is scanned over the whole text, and the scan resumes one code point after each match's start, so overlapping matches of one tag are all rows. Zero-length matches are skipped, a match may not start or end inside a run of letters or digits (the **word guard**), and a root tag with `resolve` keeps only the matches its resolver accepts.
+**Every match of every root tag is a row.** A root tag's pattern is scanned over the whole text, and the scan resumes one code point after each match's start, so overlapping matches of one tag are all rows. Zero-length matches are skipped, a match may not start or end inside a run of letters or digits (the **word guard**), a match may not start or end inside a character that normalisation expanded (`½` reads as `1⁄2`, and its `1` is not a row), and a root tag with `resolve` keeps only the matches its resolver accepts.
 
 ```
 n: /\d+/        on "12 345 x9"   →  n (0,2) (3,6)             ("45" and "9" would cut a word)
 sep: /[ -]+/    on "a - b"       →  sep (1,4) (2,4) (3,4)
+n: /\d+/        on "ab½"         →  n                          ("½" reads as "1⁄2", and "1" is not the whole of it)
 ```
 
-**Searches run from rows.** A search runs once per row of its `from` tag, outward from that row's edge, and yields a row of its own tag spanning everything it took, the `from` row included.
+**Searches run from rows.** A search runs once per row of its `from` tag, outward from that row's edge, and yields a row of its own tag spanning everything it took, the `from` row included. A composed row too may not start or end inside a character that normalisation expanded.
 
 ```
 price: from n, back [sp optional, cur]      on "€ 5 and €7"
                                              →  price (0,3) (8,10)
 ```
 
-**Atoms meet the cursor.** The **cursor** is the edge the search has reached. A tag atom takes a row that meets it: starts there going forward, ends there going back. A regex atom matches the text: between two atoms it must match exactly the gap up to the row the next atom takes, and as the last atom it matches at the cursor. Every way the atoms can be taken is a **derivation**, and all of them are kept: nothing is possessive.
+**Atoms meet the cursor.** The **cursor** is the edge the search has reached. A tag atom takes a row that meets it: starts there going forward, ends there going back. A regex atom matches the text: between two atoms it must match exactly the gap up to the row the next atom takes, and it sees that gap alone, so a lookahead in it cannot see the row beyond; as the last atom it matches at the cursor. Every way the atoms can be taken is a **derivation**, and all of them are kept: nothing is possessive.
 
 ```
 quote: from said, forward [rx /.+/ as body, $]     on "Ann said: see you"   →  quote (4,17)
@@ -46,7 +49,7 @@ ab: /a b/, bc: /b c/, code: /[A-Z]\d{3}/, ref: /[A-Z]\d+/     on "a b c A123"
                                              →  ab (0,3)  bc (2,5)  code (6,10)  ref (6,10)
 ```
 
-Why the chart chooses nothing, and why the passes need no declared order, are recorded in [chart-complete-and-neutral](../decisions/chart-complete-and-neutral.md) and [passes-from-search-order](../decisions/passes-from-search-order.md).
+Why the chart chooses nothing, and why the passes need no declared order, are recorded in [chart-complete-and-neutral](../decisions/chart-complete-and-neutral.md) and [passes-from-search-order](../decisions/passes-from-search-order.md). Why a row never ends inside a character is in [rows-end-where-characters-do](../decisions/rows-end-where-characters-do.md).
 
 ## The chart
 

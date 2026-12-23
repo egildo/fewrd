@@ -48,7 +48,7 @@ Either kind may carry `"as": "name"`, which binds what the atom took to a **role
 | `connector` | a word that joins what follows it on: `del`, `sul`, `per il` | folds it when what it joins folds |
 | `bracket` | a pair of delimiters and what they hold, `"paren": { "rx": "/\\(.*?\\)/su", "fate": "bracket" }` | empties it when everything inside goes |
 
-**Key order is priority.** When two rows tie in `dom`, the tag whose key comes earlier in `tags` wins. `find` never reads the order: reorder the keys and the chart is the same.
+**Key order is priority.** When two rows tie in `dom`, the tag whose key comes earlier in `tags` wins. `find` never reads the order: reorder the keys and the chart is the same. JavaScript lists a key that is a whole number, such as `"7"`, before all others, so do not name a tag that way.
 
 **Alternatives go longest-first.** The scan offers one match per start position, and a match the word guard rejects (one that would start or end inside a word, see [the rules of finding](finding.md)) is not retried shorter, so write `protocollo|prot`, never `prot|protocollo`.
 

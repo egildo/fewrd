@@ -89,7 +89,7 @@ The `text` nodes are **water**, the stretches of text that no node of the conf's
 
 **Selection** turns the chart's many readings into one. It walks the rows (all but `^` and `$`) in one fixed order and takes or drops each, and it depends on the chart, the conf and the key order of `tags`, nothing else. The examples below give a conf fragment and a text, then the children of `doc`: `›` opens a node's own children, `last=w(4,5)` is a role holding a node, and `currency="€ "` one holding text.
 
-**Order.** Every non-weak row comes before every weak one; within each, the longer span first, then the tag whose key comes earlier in `tags`, then the earlier start.
+**Order.** Every non-weak row comes before every weak one; within each, the longer span first, counted on the normalised copy, where a run of spaces is one, then the tag whose key comes earlier in `tags`, then the earlier start.
 
 ```
 ab: /a b/, bcd: /b c d/            on "a b c d"     →  text "a ", bcd (2,7)            (longer wins)
@@ -110,10 +110,10 @@ A forced row of the composed row's own tag is not a node: its own derivation is 
 
 ```
 list: from w, forward [sp, w]; from list, forward [sp, w as last]     on "a b c"
-  →  list (0,5) last=w(4,5) › w "a", sp " ", w "b", sp " ", w "c"
+  →  list (0,5) last=w(4,5) › w (0,1), sp (1,2), w (2,3), sp (3,4), w (4,5)
 ```
 
-**Roles and values.** A composed node's `attrs[as]` is the node its kept derivation took for that atom, or the text a regex atom matched, or the text of an absorbed row. `value` is on nodes whose tag resolves, worked out bottom-up with the same resolvers on the same normalised text. A resolver that refuses in `dom` what it accepted in `find` is a bug, and `dom` throws naming the tag and the span.
+**Roles and values.** A composed node's `attrs[as]` is the node its kept derivation took for that atom, or the text a regex atom matched, or the text of an absorbed row. `value` is on nodes whose tag resolves, worked out bottom-up with the same resolvers on the same normalised text. The value a role hands to a resolver is the one `find` gave it: that of the row's first derivation, by pass and then by order. A resolver that refuses in `dom` what it accepted in `find` is a bug, and `dom` throws naming the tag and the span.
 
 ```
 price: from n, back [rx /€ ?/ as currency]     on "€ 5"   →  price (0,3) currency="€ " › text "€ ", n (2,3)
@@ -121,4 +121,4 @@ price: from n, back [rx /€ ?/ as currency]     on "€ 5"   →  price (0,3) c
 
 **Water.** The chosen rows nest by containment, and every stretch of text no chosen row covers becomes water. So the **leaves** (nodes with no children) cover the text exactly once, in order, and joining them gives the text back; no two nodes cross. The root is `doc`, spanning the whole text and carrying it in `text`, and each node carries its tag's `fate`, so the tree is all the fold needs: a tree that went through `JSON.stringify` and back folds the same.
 
-`dom` throws when the chart holds a tag the conf does not declare (a chart of another conf) or a row that does not fall on a boundary of the text (a chart of another text). The decisions behind forcing are in [forcing-absorbs-own-tag](../decisions/forcing-absorbs-own-tag.md) and [outer-wins-same-tag](../decisions/outer-wins-same-tag.md).
+`dom` throws when the chart holds a tag the conf does not declare (a chart of another conf) or a row that does not fall on a boundary of the text (a chart of another text). The decisions behind forcing are in [forcing-absorbs-own-tag](../decisions/forcing-absorbs-own-tag.md) and [outer-wins-same-tag](../decisions/outer-wins-same-tag.md); the one behind the value of a role is in [a-role-takes-the-value-find-gave](../decisions/a-role-takes-the-value-find-gave.md).

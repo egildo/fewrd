@@ -24,9 +24,9 @@ The closed vocabulary of fewrd: one name per thing, the name the code uses. A te
 
 ## The chart
 
-- **word guard**: The rule that a root match may not start or end inside a run of letters or digits. `cutsWordAtStart` and `cutsWordAtEnd` in `src/find.ts`.
+- **word guard**: The rule that a root match may not start or end inside a run of letters or digits. `cutsWord` in `src/find.ts`.
 - **suffix match**: A root row that ends where a longer row of the same tag ends, left because the scan resumes one character after each match's start. Selection drops it inside the longer row.
-- **normalised copy**: The text as the engine matches it: NFKC, dashes as `-`, straight quotes, whitespace runs as one space, with a boundary map back to the original. `normalise` in `src/normalise.ts`.
+- **normalised copy**: The text as the engine matches it: each character with its marks in NFKC, dashes as `-`, straight quotes, whitespace runs as one space, with a boundary map back to the original. `normalise` in `src/normalise.ts`.
 - **chart**: Every row of every tag for one text and one conf, and nothing else; complete and neutral. `Chart` in `src/chart.ts`.
 - **row**: One find: a tag and a span. The same tag on the same span is one row. `Row` in `src/chart.ts`.
 - **span**: `[start, end]`, offsets into the original string. `Span` in `src/chart.ts`.
@@ -36,7 +36,7 @@ The closed vocabulary of fewrd: one name per thing, the name the code uses. A te
 - **root scan**: Pass zero: every root tag's pattern over the whole normalised copy, under the word guard. `roots` in `src/find.ts`.
 - **cursor**: The edge a search has reached: the `from` row's start going back, its end going forward, moving outward as atoms are taken. `derive` in `src/derive.ts`.
 - **derivation**: One complete way a search's atoms can be taken from one row: its span, its roles and its steps. Every derivation is kept. `derive` in `src/derive.ts`.
-- **pass**: One round of `find`: every search that reads a tag the round before added to, run from every row of its `from` tag. Pass zero is the root scan. The loop in `find`, `src/find.ts`.
+- **pass**: One round of `find`: every search that the round before gave something new to take. Pass zero is the root scan. `passes` in `src/passes.ts`.
 - **fixpoint**: The first pass that adds no row, where `find` stops.
 - **packing**: Two derivations that give the same tag the same span make one row. It is why the passes end.
 - **twin**: A row of another tag on exactly the same span as a row.
@@ -48,9 +48,9 @@ The closed vocabulary of fewrd: one name per thing, the name the code uses. A te
 - **water**: A `text` node: a stretch of text no chosen row covers.
 - **leaf**: A node with no children. The leaves in order cover the text exactly once.
 - **reading**: One consistent choice among a chart's rows. A chart holds every reading; a tree is one.
-- **selection**: The walk in `dom` that takes or drops each row of the chart, in one fixed order, so that no two chosen rows cross.
+- **selection**: The walk in `dom` that takes or drops each row of the chart, in one fixed order, so that no two chosen rows cross. `select` in `src/select.ts`.
 - **cross, inside**: Two spans cross when one overlaps the other without containing it (`overlaps`, `overlapped-by`). A span is inside another when it `starts`, is `during` or `finishes` it.
-- **forcing**: When a composed row is chosen, re-running its search inside its span and choosing every row the first usable derivation took, at once; a row of its own tag is absorbed and forced in turn. `take` and `force` in `src/dom.ts`.
+- **forcing**: When a composed row is chosen, re-running its search inside its span and choosing every row the first usable derivation took, at once; a row of its own tag is absorbed and forced in turn. `take` and `force` in `src/select.ts`.
 - **also**: On a node: the tags of its twins, which selection folded into it instead of making nodes. `Node.also`.
 - **role, as**: `as` on an atom names a **role**: what the atom took, handed to resolvers as a value and kept on the node in `attrs`, as the node it took or the text a regex atom matched. `Node.attrs`.
 - **value**: A node's resolved string, on tags that resolve; and, in a resolver's argument, the row's own text. `Node.value`.
