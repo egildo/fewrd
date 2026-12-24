@@ -1,8 +1,12 @@
 {
-  "version": "md-step13",
+  "version": "markdown@1",
   "patterns": {
+    "TEXT": "(?<=(?:^|¶)(?:·|> ?)*)(?![·>]|(?<=>) )",
     "RULE": "(?:\\* *){3,}|(?:- *){3,}|(?:_ *){3,}",
     "OPENER": "#{1,6}(?: |¶|$)|(?:[-*+]|\\d{1,9}[.)]) |```|>|(?:%{RULE})(?:¶|$)",
+    "INK": "[^\\s¶]",
+    "CODE": "(?:(?!(?<=^|¶)```(?:¶|$))[\\s\\S])*",
+    "LABEL": "(?:(?!\\]\\()[^¶])*",
     "I": "(?<!\\*)\\*(?!\\*)",
     "U": "(?<!_)_(?!_)"
   },
@@ -17,8 +21,7 @@
               "tag": "nl"
             },
             {
-              "skip": true,
-              "stop": "fclose",
+              "rx": "/%{CODE}/u",
               "as": "code"
             },
             {
@@ -45,53 +48,90 @@
       ]
     },
     "hr": {
+      "rx": "/%{TEXT}%{RULE}(?=¶|$)/u"
+    },
+    "sxu": {
+      "rx": "/%{TEXT}(?:=+|-+)(?=¶|$)/u"
+    },
+    "sub": {
       "search": [
         {
-          "from": "cs",
-          "forward": [
+          "from": "run_dash",
+          "back": [
             {
-              "rx": "/%{RULE}/u",
-              "stop": "nl"
-            },
-            {
-              "tag": [
-                "eol",
-                "$"
-              ]
+              "tag": "pad1"
             }
           ]
         },
         {
-          "from": "^",
-          "forward": [
+          "from": "item_dash",
+          "back": [
             {
-              "rx": "/%{RULE}/u",
-              "stop": "nl"
-            },
-            {
-              "tag": [
-                "eol",
-                "$"
-              ]
+              "tag": "pad1"
             }
           ]
-        }
-      ]
-    },
-    "sxu": {
-      "search": [
+        },
         {
-          "from": "cs",
-          "forward": [
+          "from": "run_star",
+          "back": [
             {
-              "rx": "/=+|-+/u",
-              "stop": "nl"
-            },
+              "tag": "pad1"
+            }
+          ]
+        },
+        {
+          "from": "item_star",
+          "back": [
             {
-              "tag": [
-                "eol",
-                "$"
-              ]
+              "tag": "pad1"
+            }
+          ]
+        },
+        {
+          "from": "run_plus",
+          "back": [
+            {
+              "tag": "pad1"
+            }
+          ]
+        },
+        {
+          "from": "item_plus",
+          "back": [
+            {
+              "tag": "pad1"
+            }
+          ]
+        },
+        {
+          "from": "run_dot",
+          "back": [
+            {
+              "tag": "pad1"
+            }
+          ]
+        },
+        {
+          "from": "item_dot",
+          "back": [
+            {
+              "tag": "pad1"
+            }
+          ]
+        },
+        {
+          "from": "run_paren",
+          "back": [
+            {
+              "tag": "pad1"
+            }
+          ]
+        },
+        {
+          "from": "item_paren",
+          "back": [
+            {
+              "tag": "pad1"
             }
           ]
         }
@@ -100,29 +140,7 @@
     "list_dash": {
       "search": [
         {
-          "from": "line_dash",
-          "forward": [
-            {
-              "tag": [
-                "eol",
-                "$"
-              ]
-            }
-          ]
-        },
-        {
-          "from": "entry_dash",
-          "forward": [
-            {
-              "tag": [
-                "eol",
-                "$"
-              ]
-            }
-          ]
-        },
-        {
-          "from": "line_dash",
+          "from": "item_dash",
           "forward": [
             {
               "tag": [
@@ -134,30 +152,7 @@
               "same": "lead"
             },
             {
-              "tag": [
-                "line_dash",
-                "entry_dash"
-              ]
-            }
-          ]
-        },
-        {
-          "from": "entry_dash",
-          "forward": [
-            {
-              "tag": [
-                "nl",
-                "blank"
-              ]
-            },
-            {
-              "same": "lead"
-            },
-            {
-              "tag": [
-                "line_dash",
-                "entry_dash"
-              ]
+              "tag": "item_dash"
             }
           ]
         },
@@ -174,49 +169,21 @@
               "same": "lead"
             },
             {
-              "tag": [
-                "line_dash",
-                "entry_dash"
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    "entry_dash": {
-      "search": [
-        {
-          "from": "line_dash",
-          "forward": [
-            {
-              "tag": [
-                "nl",
-                "blank"
-              ]
-            },
-            {
-              "same": "lead"
-            },
-            {
-              "tag": "ind2"
-            },
-            {
-              "tag": [
-                "list_dash",
-                "list_star",
-                "list_plus",
-                "list_dot",
-                "list_paren",
-                "para",
-                "quote",
-                "heading",
-                "hr"
-              ]
+              "tag": "item_dash"
             }
           ]
         },
         {
-          "from": "entry_dash",
+          "from": "mark_dash",
+          "forward": [
+            {
+              "rx": "/[^¶]*/u",
+              "as": "body"
+            }
+          ]
+        },
+        {
+          "from": "list_dash",
           "forward": [
             {
               "tag": [
@@ -228,15 +195,30 @@
               "same": "lead"
             },
             {
-              "tag": "ind2"
+              "tag": "pad1"
+            },
+            {
+              "tag": "sub"
+            }
+          ]
+        },
+        {
+          "from": "list_dash",
+          "forward": [
+            {
+              "tag": [
+                "nl",
+                "blank"
+              ]
+            },
+            {
+              "same": "lead"
+            },
+            {
+              "tag": "pad2"
             },
             {
               "tag": [
-                "list_dash",
-                "list_star",
-                "list_plus",
-                "list_dot",
-                "list_paren",
                 "para",
                 "quote",
                 "heading",
@@ -247,35 +229,96 @@
         }
       ]
     },
-    "line_dash": {
+    "run_dash": {
       "search": [
         {
-          "from": "at_dash",
+          "from": "item_dash",
           "forward": [
             {
-              "skip": true,
-              "stop": "nl",
-              "as": "body"
+              "tag": [
+                "nl",
+                "blank"
+              ]
             },
             {
+              "same": "lead"
+            },
+            {
+              "tag": "item_dash"
+            }
+          ]
+        },
+        {
+          "from": "run_dash",
+          "forward": [
+            {
               "tag": [
-                "eol",
-                "$"
+                "nl",
+                "blank"
               ]
+            },
+            {
+              "same": "lead"
+            },
+            {
+              "tag": "item_dash"
             }
           ]
         }
       ]
     },
-    "at_dash": {
+    "item_dash": {
       "search": [
         {
           "from": "mark_dash",
-          "back": [
+          "forward": [
+            {
+              "rx": "/[^¶]*/u",
+              "as": "body"
+            }
+          ]
+        },
+        {
+          "from": "item_dash",
+          "forward": [
             {
               "tag": [
-                "cs",
-                "^"
+                "nl",
+                "blank"
+              ]
+            },
+            {
+              "same": "lead"
+            },
+            {
+              "tag": "pad1"
+            },
+            {
+              "tag": "sub"
+            }
+          ]
+        },
+        {
+          "from": "item_dash",
+          "forward": [
+            {
+              "tag": [
+                "nl",
+                "blank"
+              ]
+            },
+            {
+              "same": "lead"
+            },
+            {
+              "tag": "pad2"
+            },
+            {
+              "tag": [
+                "para",
+                "quote",
+                "heading",
+                "hr"
               ]
             }
           ]
@@ -285,29 +328,7 @@
     "list_star": {
       "search": [
         {
-          "from": "line_star",
-          "forward": [
-            {
-              "tag": [
-                "eol",
-                "$"
-              ]
-            }
-          ]
-        },
-        {
-          "from": "entry_star",
-          "forward": [
-            {
-              "tag": [
-                "eol",
-                "$"
-              ]
-            }
-          ]
-        },
-        {
-          "from": "line_star",
+          "from": "item_star",
           "forward": [
             {
               "tag": [
@@ -319,30 +340,7 @@
               "same": "lead"
             },
             {
-              "tag": [
-                "line_star",
-                "entry_star"
-              ]
-            }
-          ]
-        },
-        {
-          "from": "entry_star",
-          "forward": [
-            {
-              "tag": [
-                "nl",
-                "blank"
-              ]
-            },
-            {
-              "same": "lead"
-            },
-            {
-              "tag": [
-                "line_star",
-                "entry_star"
-              ]
+              "tag": "item_star"
             }
           ]
         },
@@ -359,49 +357,21 @@
               "same": "lead"
             },
             {
-              "tag": [
-                "line_star",
-                "entry_star"
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    "entry_star": {
-      "search": [
-        {
-          "from": "line_star",
-          "forward": [
-            {
-              "tag": [
-                "nl",
-                "blank"
-              ]
-            },
-            {
-              "same": "lead"
-            },
-            {
-              "tag": "ind2"
-            },
-            {
-              "tag": [
-                "list_dash",
-                "list_star",
-                "list_plus",
-                "list_dot",
-                "list_paren",
-                "para",
-                "quote",
-                "heading",
-                "hr"
-              ]
+              "tag": "item_star"
             }
           ]
         },
         {
-          "from": "entry_star",
+          "from": "mark_star",
+          "forward": [
+            {
+              "rx": "/[^¶]*/u",
+              "as": "body"
+            }
+          ]
+        },
+        {
+          "from": "list_star",
           "forward": [
             {
               "tag": [
@@ -413,15 +383,30 @@
               "same": "lead"
             },
             {
-              "tag": "ind2"
+              "tag": "pad1"
+            },
+            {
+              "tag": "sub"
+            }
+          ]
+        },
+        {
+          "from": "list_star",
+          "forward": [
+            {
+              "tag": [
+                "nl",
+                "blank"
+              ]
+            },
+            {
+              "same": "lead"
+            },
+            {
+              "tag": "pad2"
             },
             {
               "tag": [
-                "list_dash",
-                "list_star",
-                "list_plus",
-                "list_dot",
-                "list_paren",
                 "para",
                 "quote",
                 "heading",
@@ -432,35 +417,96 @@
         }
       ]
     },
-    "line_star": {
+    "run_star": {
       "search": [
         {
-          "from": "at_star",
+          "from": "item_star",
           "forward": [
             {
-              "skip": true,
-              "stop": "nl",
-              "as": "body"
+              "tag": [
+                "nl",
+                "blank"
+              ]
             },
             {
+              "same": "lead"
+            },
+            {
+              "tag": "item_star"
+            }
+          ]
+        },
+        {
+          "from": "run_star",
+          "forward": [
+            {
               "tag": [
-                "eol",
-                "$"
+                "nl",
+                "blank"
               ]
+            },
+            {
+              "same": "lead"
+            },
+            {
+              "tag": "item_star"
             }
           ]
         }
       ]
     },
-    "at_star": {
+    "item_star": {
       "search": [
         {
           "from": "mark_star",
-          "back": [
+          "forward": [
+            {
+              "rx": "/[^¶]*/u",
+              "as": "body"
+            }
+          ]
+        },
+        {
+          "from": "item_star",
+          "forward": [
             {
               "tag": [
-                "cs",
-                "^"
+                "nl",
+                "blank"
+              ]
+            },
+            {
+              "same": "lead"
+            },
+            {
+              "tag": "pad1"
+            },
+            {
+              "tag": "sub"
+            }
+          ]
+        },
+        {
+          "from": "item_star",
+          "forward": [
+            {
+              "tag": [
+                "nl",
+                "blank"
+              ]
+            },
+            {
+              "same": "lead"
+            },
+            {
+              "tag": "pad2"
+            },
+            {
+              "tag": [
+                "para",
+                "quote",
+                "heading",
+                "hr"
               ]
             }
           ]
@@ -470,29 +516,7 @@
     "list_plus": {
       "search": [
         {
-          "from": "line_plus",
-          "forward": [
-            {
-              "tag": [
-                "eol",
-                "$"
-              ]
-            }
-          ]
-        },
-        {
-          "from": "entry_plus",
-          "forward": [
-            {
-              "tag": [
-                "eol",
-                "$"
-              ]
-            }
-          ]
-        },
-        {
-          "from": "line_plus",
+          "from": "item_plus",
           "forward": [
             {
               "tag": [
@@ -504,30 +528,7 @@
               "same": "lead"
             },
             {
-              "tag": [
-                "line_plus",
-                "entry_plus"
-              ]
-            }
-          ]
-        },
-        {
-          "from": "entry_plus",
-          "forward": [
-            {
-              "tag": [
-                "nl",
-                "blank"
-              ]
-            },
-            {
-              "same": "lead"
-            },
-            {
-              "tag": [
-                "line_plus",
-                "entry_plus"
-              ]
+              "tag": "item_plus"
             }
           ]
         },
@@ -544,49 +545,21 @@
               "same": "lead"
             },
             {
-              "tag": [
-                "line_plus",
-                "entry_plus"
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    "entry_plus": {
-      "search": [
-        {
-          "from": "line_plus",
-          "forward": [
-            {
-              "tag": [
-                "nl",
-                "blank"
-              ]
-            },
-            {
-              "same": "lead"
-            },
-            {
-              "tag": "ind2"
-            },
-            {
-              "tag": [
-                "list_dash",
-                "list_star",
-                "list_plus",
-                "list_dot",
-                "list_paren",
-                "para",
-                "quote",
-                "heading",
-                "hr"
-              ]
+              "tag": "item_plus"
             }
           ]
         },
         {
-          "from": "entry_plus",
+          "from": "mark_plus",
+          "forward": [
+            {
+              "rx": "/[^¶]*/u",
+              "as": "body"
+            }
+          ]
+        },
+        {
+          "from": "list_plus",
           "forward": [
             {
               "tag": [
@@ -598,15 +571,30 @@
               "same": "lead"
             },
             {
-              "tag": "ind2"
+              "tag": "pad1"
+            },
+            {
+              "tag": "sub"
+            }
+          ]
+        },
+        {
+          "from": "list_plus",
+          "forward": [
+            {
+              "tag": [
+                "nl",
+                "blank"
+              ]
+            },
+            {
+              "same": "lead"
+            },
+            {
+              "tag": "pad2"
             },
             {
               "tag": [
-                "list_dash",
-                "list_star",
-                "list_plus",
-                "list_dot",
-                "list_paren",
                 "para",
                 "quote",
                 "heading",
@@ -617,35 +605,96 @@
         }
       ]
     },
-    "line_plus": {
+    "run_plus": {
       "search": [
         {
-          "from": "at_plus",
+          "from": "item_plus",
           "forward": [
             {
-              "skip": true,
-              "stop": "nl",
-              "as": "body"
+              "tag": [
+                "nl",
+                "blank"
+              ]
             },
             {
+              "same": "lead"
+            },
+            {
+              "tag": "item_plus"
+            }
+          ]
+        },
+        {
+          "from": "run_plus",
+          "forward": [
+            {
               "tag": [
-                "eol",
-                "$"
+                "nl",
+                "blank"
               ]
+            },
+            {
+              "same": "lead"
+            },
+            {
+              "tag": "item_plus"
             }
           ]
         }
       ]
     },
-    "at_plus": {
+    "item_plus": {
       "search": [
         {
           "from": "mark_plus",
-          "back": [
+          "forward": [
+            {
+              "rx": "/[^¶]*/u",
+              "as": "body"
+            }
+          ]
+        },
+        {
+          "from": "item_plus",
+          "forward": [
             {
               "tag": [
-                "cs",
-                "^"
+                "nl",
+                "blank"
+              ]
+            },
+            {
+              "same": "lead"
+            },
+            {
+              "tag": "pad1"
+            },
+            {
+              "tag": "sub"
+            }
+          ]
+        },
+        {
+          "from": "item_plus",
+          "forward": [
+            {
+              "tag": [
+                "nl",
+                "blank"
+              ]
+            },
+            {
+              "same": "lead"
+            },
+            {
+              "tag": "pad2"
+            },
+            {
+              "tag": [
+                "para",
+                "quote",
+                "heading",
+                "hr"
               ]
             }
           ]
@@ -655,29 +704,7 @@
     "list_dot": {
       "search": [
         {
-          "from": "line_dot",
-          "forward": [
-            {
-              "tag": [
-                "eol",
-                "$"
-              ]
-            }
-          ]
-        },
-        {
-          "from": "entry_dot",
-          "forward": [
-            {
-              "tag": [
-                "eol",
-                "$"
-              ]
-            }
-          ]
-        },
-        {
-          "from": "line_dot",
+          "from": "item_dot",
           "forward": [
             {
               "tag": [
@@ -689,30 +716,7 @@
               "same": "lead"
             },
             {
-              "tag": [
-                "line_dot",
-                "entry_dot"
-              ]
-            }
-          ]
-        },
-        {
-          "from": "entry_dot",
-          "forward": [
-            {
-              "tag": [
-                "nl",
-                "blank"
-              ]
-            },
-            {
-              "same": "lead"
-            },
-            {
-              "tag": [
-                "line_dot",
-                "entry_dot"
-              ]
+              "tag": "item_dot"
             }
           ]
         },
@@ -729,49 +733,21 @@
               "same": "lead"
             },
             {
-              "tag": [
-                "line_dot",
-                "entry_dot"
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    "entry_dot": {
-      "search": [
-        {
-          "from": "line_dot",
-          "forward": [
-            {
-              "tag": [
-                "nl",
-                "blank"
-              ]
-            },
-            {
-              "same": "lead"
-            },
-            {
-              "tag": "ind3"
-            },
-            {
-              "tag": [
-                "list_dash",
-                "list_star",
-                "list_plus",
-                "list_dot",
-                "list_paren",
-                "para",
-                "quote",
-                "heading",
-                "hr"
-              ]
+              "tag": "item_dot"
             }
           ]
         },
         {
-          "from": "entry_dot",
+          "from": "mark_dot",
+          "forward": [
+            {
+              "rx": "/[^¶]*/u",
+              "as": "body"
+            }
+          ]
+        },
+        {
+          "from": "list_dot",
           "forward": [
             {
               "tag": [
@@ -783,15 +759,30 @@
               "same": "lead"
             },
             {
-              "tag": "ind3"
+              "tag": "pad2"
+            },
+            {
+              "tag": "sub"
+            }
+          ]
+        },
+        {
+          "from": "list_dot",
+          "forward": [
+            {
+              "tag": [
+                "nl",
+                "blank"
+              ]
+            },
+            {
+              "same": "lead"
+            },
+            {
+              "tag": "pad3"
             },
             {
               "tag": [
-                "list_dash",
-                "list_star",
-                "list_plus",
-                "list_dot",
-                "list_paren",
                 "para",
                 "quote",
                 "heading",
@@ -802,35 +793,96 @@
         }
       ]
     },
-    "line_dot": {
+    "run_dot": {
       "search": [
         {
-          "from": "at_dot",
+          "from": "item_dot",
           "forward": [
             {
-              "skip": true,
-              "stop": "nl",
-              "as": "body"
+              "tag": [
+                "nl",
+                "blank"
+              ]
             },
             {
+              "same": "lead"
+            },
+            {
+              "tag": "item_dot"
+            }
+          ]
+        },
+        {
+          "from": "run_dot",
+          "forward": [
+            {
               "tag": [
-                "eol",
-                "$"
+                "nl",
+                "blank"
               ]
+            },
+            {
+              "same": "lead"
+            },
+            {
+              "tag": "item_dot"
             }
           ]
         }
       ]
     },
-    "at_dot": {
+    "item_dot": {
       "search": [
         {
           "from": "mark_dot",
-          "back": [
+          "forward": [
+            {
+              "rx": "/[^¶]*/u",
+              "as": "body"
+            }
+          ]
+        },
+        {
+          "from": "item_dot",
+          "forward": [
             {
               "tag": [
-                "cs",
-                "^"
+                "nl",
+                "blank"
+              ]
+            },
+            {
+              "same": "lead"
+            },
+            {
+              "tag": "pad2"
+            },
+            {
+              "tag": "sub"
+            }
+          ]
+        },
+        {
+          "from": "item_dot",
+          "forward": [
+            {
+              "tag": [
+                "nl",
+                "blank"
+              ]
+            },
+            {
+              "same": "lead"
+            },
+            {
+              "tag": "pad3"
+            },
+            {
+              "tag": [
+                "para",
+                "quote",
+                "heading",
+                "hr"
               ]
             }
           ]
@@ -840,29 +892,7 @@
     "list_paren": {
       "search": [
         {
-          "from": "line_paren",
-          "forward": [
-            {
-              "tag": [
-                "eol",
-                "$"
-              ]
-            }
-          ]
-        },
-        {
-          "from": "entry_paren",
-          "forward": [
-            {
-              "tag": [
-                "eol",
-                "$"
-              ]
-            }
-          ]
-        },
-        {
-          "from": "line_paren",
+          "from": "item_paren",
           "forward": [
             {
               "tag": [
@@ -874,30 +904,7 @@
               "same": "lead"
             },
             {
-              "tag": [
-                "line_paren",
-                "entry_paren"
-              ]
-            }
-          ]
-        },
-        {
-          "from": "entry_paren",
-          "forward": [
-            {
-              "tag": [
-                "nl",
-                "blank"
-              ]
-            },
-            {
-              "same": "lead"
-            },
-            {
-              "tag": [
-                "line_paren",
-                "entry_paren"
-              ]
+              "tag": "item_paren"
             }
           ]
         },
@@ -914,49 +921,21 @@
               "same": "lead"
             },
             {
-              "tag": [
-                "line_paren",
-                "entry_paren"
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    "entry_paren": {
-      "search": [
-        {
-          "from": "line_paren",
-          "forward": [
-            {
-              "tag": [
-                "nl",
-                "blank"
-              ]
-            },
-            {
-              "same": "lead"
-            },
-            {
-              "tag": "ind3"
-            },
-            {
-              "tag": [
-                "list_dash",
-                "list_star",
-                "list_plus",
-                "list_dot",
-                "list_paren",
-                "para",
-                "quote",
-                "heading",
-                "hr"
-              ]
+              "tag": "item_paren"
             }
           ]
         },
         {
-          "from": "entry_paren",
+          "from": "mark_paren",
+          "forward": [
+            {
+              "rx": "/[^¶]*/u",
+              "as": "body"
+            }
+          ]
+        },
+        {
+          "from": "list_paren",
           "forward": [
             {
               "tag": [
@@ -968,15 +947,30 @@
               "same": "lead"
             },
             {
-              "tag": "ind3"
+              "tag": "pad2"
+            },
+            {
+              "tag": "sub"
+            }
+          ]
+        },
+        {
+          "from": "list_paren",
+          "forward": [
+            {
+              "tag": [
+                "nl",
+                "blank"
+              ]
+            },
+            {
+              "same": "lead"
+            },
+            {
+              "tag": "pad3"
             },
             {
               "tag": [
-                "list_dash",
-                "list_star",
-                "list_plus",
-                "list_dot",
-                "list_paren",
                 "para",
                 "quote",
                 "heading",
@@ -987,35 +981,96 @@
         }
       ]
     },
-    "line_paren": {
+    "run_paren": {
       "search": [
         {
-          "from": "at_paren",
+          "from": "item_paren",
           "forward": [
             {
-              "skip": true,
-              "stop": "nl",
-              "as": "body"
+              "tag": [
+                "nl",
+                "blank"
+              ]
             },
             {
+              "same": "lead"
+            },
+            {
+              "tag": "item_paren"
+            }
+          ]
+        },
+        {
+          "from": "run_paren",
+          "forward": [
+            {
               "tag": [
-                "eol",
-                "$"
+                "nl",
+                "blank"
               ]
+            },
+            {
+              "same": "lead"
+            },
+            {
+              "tag": "item_paren"
             }
           ]
         }
       ]
     },
-    "at_paren": {
+    "item_paren": {
       "search": [
         {
           "from": "mark_paren",
-          "back": [
+          "forward": [
+            {
+              "rx": "/[^¶]*/u",
+              "as": "body"
+            }
+          ]
+        },
+        {
+          "from": "item_paren",
+          "forward": [
             {
               "tag": [
-                "cs",
-                "^"
+                "nl",
+                "blank"
+              ]
+            },
+            {
+              "same": "lead"
+            },
+            {
+              "tag": "pad2"
+            },
+            {
+              "tag": "sub"
+            }
+          ]
+        },
+        {
+          "from": "item_paren",
+          "forward": [
+            {
+              "tag": [
+                "nl",
+                "blank"
+              ]
+            },
+            {
+              "same": "lead"
+            },
+            {
+              "tag": "pad3"
+            },
+            {
+              "tag": [
+                "para",
+                "quote",
+                "heading",
+                "hr"
               ]
             }
           ]
@@ -1028,15 +1083,8 @@
           "from": "hmark",
           "forward": [
             {
-              "skip": true,
-              "stop": "nl",
+              "rx": "/[^¶]*/u",
               "as": "title"
-            },
-            {
-              "tag": [
-                "eol",
-                "$"
-              ]
             }
           ]
         }
@@ -1048,15 +1096,7 @@
           "from": "qmark",
           "forward": [
             {
-              "skip": true,
-              "stop": "nl",
-              "as": "body"
-            },
-            {
-              "tag": [
-                "eol",
-                "$"
-              ]
+              "rx": "/[^¶]*/u"
             }
           ]
         },
@@ -1070,15 +1110,7 @@
               "tag": "qmark"
             },
             {
-              "skip": true,
-              "stop": "nl",
-              "as": "body"
-            },
-            {
-              "tag": [
-                "eol",
-                "$"
-              ]
+              "rx": "/[^¶]*/u"
             }
           ]
         }
@@ -1087,15 +1119,7 @@
     "para": {
       "search": [
         {
-          "from": "line",
-          "forward": [
-            {
-              "tag": [
-                "eol",
-                "$"
-              ]
-            }
-          ]
+          "from": "line"
         },
         {
           "from": "para",
@@ -1114,53 +1138,7 @@
       ]
     },
     "line": {
-      "search": [
-        {
-          "from": "cs",
-          "forward": [
-            {
-              "rx": "/(?![·>])(?!%{OPENER})[^¶]+/u",
-              "stop": "nl"
-            },
-            {
-              "tag": [
-                "eol",
-                "$"
-              ]
-            }
-          ]
-        },
-        {
-          "from": "^",
-          "forward": [
-            {
-              "rx": "/(?![·>])(?!%{OPENER})[^¶]+/u",
-              "stop": "nl"
-            },
-            {
-              "tag": [
-                "eol",
-                "$"
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    "hmark": {
-      "search": [
-        {
-          "from": "hash",
-          "back": [
-            {
-              "tag": [
-                "cs",
-                "^"
-              ]
-            }
-          ]
-        }
-      ]
+      "rx": "/%{TEXT}(?!%{OPENER})[^¶]+/u"
     },
     "esc": {
       "rx": "/\\\\[!-\\/:-@\\[-`{-~]/u",
@@ -1177,11 +1155,7 @@
           "from": "tick",
           "forward": [
             {
-              "skip": true,
-              "stop": [
-                "tick",
-                "nl"
-              ],
+              "rx": "/[^`¶]*/u",
               "as": "code"
             },
             {
@@ -1198,11 +1172,7 @@
           "from": "bang",
           "forward": [
             {
-              "skip": true,
-              "stop": [
-                "mid",
-                "nl"
-              ],
+              "rx": "/%{LABEL}/u",
               "as": "alt"
             },
             {
@@ -1225,11 +1195,7 @@
           "from": "lb",
           "forward": [
             {
-              "skip": true,
-              "stop": [
-                "mid",
-                "nl"
-              ],
+              "rx": "/%{LABEL}/u",
               "as": "label"
             },
             {
@@ -1252,11 +1218,7 @@
           "from": "bo",
           "forward": [
             {
-              "skip": true,
-              "stop": [
-                "bc",
-                "blank"
-              ],
+              "rx": "/(?:(?!¶¶|(?<=^|%{INK})\\*\\*)[\\s\\S])*/u",
               "as": "body"
             },
             {
@@ -1268,11 +1230,7 @@
           "from": "ubo",
           "forward": [
             {
-              "skip": true,
-              "stop": [
-                "ubc",
-                "blank"
-              ],
+              "rx": "/(?:(?!¶¶|(?<=^|%{INK})__(?![\\p{L}\\p{N}]))[\\s\\S])*/u",
               "as": "body"
             },
             {
@@ -1288,11 +1246,7 @@
           "from": "io",
           "forward": [
             {
-              "skip": true,
-              "stop": [
-                "ic",
-                "blank"
-              ],
+              "rx": "/(?:(?!¶¶|(?<=^|%{INK})%{I})[\\s\\S])*/u",
               "as": "body"
             },
             {
@@ -1304,11 +1258,7 @@
           "from": "uio",
           "forward": [
             {
-              "skip": true,
-              "stop": [
-                "uic",
-                "blank"
-              ],
+              "rx": "/(?:(?!¶¶|(?<=^|%{INK})%{U}(?![\\p{L}\\p{N}_]))[\\s\\S])*/u",
               "as": "body"
             },
             {
@@ -1321,40 +1271,37 @@
     "br": {
       "rx": "/\\\\(?=¶)/u"
     },
-    "hash": {
-      "rx": "/#{1,6}(?: |(?=¶|$))/u"
+    "hmark": {
+      "rx": "/%{TEXT}#{1,6}(?: |(?=¶|$))/u"
     },
     "mark_dash": {
-      "rx": "/- /u"
+      "rx": "/%{TEXT}(?!%{RULE}(?:¶|$))- /u"
     },
     "mark_star": {
-      "rx": "/\\* /u"
+      "rx": "/%{TEXT}(?!%{RULE}(?:¶|$))\\* /u"
     },
     "mark_plus": {
-      "rx": "/\\+ /u"
+      "rx": "/%{TEXT}(?!%{RULE}(?:¶|$))\\+ /u"
     },
     "mark_dot": {
-      "rx": "/\\d{1,9}\\. /u"
+      "rx": "/%{TEXT}(?!%{RULE}(?:¶|$))\\d{1,9}\\. /u"
     },
     "mark_paren": {
-      "rx": "/\\d{1,9}\\) /u"
+      "rx": "/%{TEXT}(?!%{RULE}(?:¶|$))\\d{1,9}\\) /u"
     },
     "lead": {
-      "rx": "/(?<=^|¶)(?:·|> ?)+/u",
-      "effects": [
-        {
-          "flag": "cs",
-          "at": "end"
-        }
-      ]
+      "rx": "/(?<=^|¶)(?:·|> ?)+/u"
     },
     "qmark": {
       "rx": "/(?<=(?:^|¶)·*)> ?/u"
     },
-    "ind2": {
+    "pad1": {
+      "rx": "/·/u"
+    },
+    "pad2": {
       "rx": "/··/u"
     },
-    "ind3": {
+    "pad3": {
       "rx": "/···/u"
     },
     "fopen": {
@@ -1383,51 +1330,34 @@
       "rx": "/\\)/u"
     },
     "bo": {
-      "rx": "/\\*\\*(?=\\S)/u"
+      "rx": "/\\*\\*(?=%{INK})/u"
     },
     "bc": {
-      "rx": "/(?<=\\S)\\*\\*/u"
+      "rx": "/(?<=%{INK})\\*\\*/u"
     },
     "io": {
-      "rx": "/%{I}(?=\\S)/u"
+      "rx": "/%{I}(?=%{INK})/u"
     },
     "ic": {
-      "rx": "/(?<=\\S)%{I}/u"
+      "rx": "/(?<=%{INK})%{I}/u"
     },
     "ubo": {
-      "rx": "/(?<![\\p{L}\\p{N}])__(?=\\S)/u"
+      "rx": "/(?<![\\p{L}\\p{N}])__(?=%{INK})/u"
     },
     "ubc": {
-      "rx": "/(?<=\\S)__(?![\\p{L}\\p{N}])/u"
+      "rx": "/(?<=%{INK})__(?![\\p{L}\\p{N}])/u"
     },
     "uio": {
-      "rx": "/(?<![\\p{L}\\p{N}_])%{U}(?=\\S)/u"
+      "rx": "/(?<![\\p{L}\\p{N}_])%{U}(?=%{INK})/u"
     },
     "uic": {
-      "rx": "/(?<=\\S)%{U}(?![\\p{L}\\p{N}_])/u"
+      "rx": "/(?<=%{INK})%{U}(?![\\p{L}\\p{N}_])/u"
     },
     "nl": {
-      "rx": "/¶/u",
-      "effects": [
-        {
-          "flag": "eol",
-          "at": "start"
-        },
-        {
-          "flag": "bol",
-          "at": "end"
-        },
-        {
-          "flag": "cs",
-          "at": "end"
-        }
-      ]
+      "rx": "/¶/u"
     },
     "blank": {
       "rx": "/¶¶/u"
-    },
-    "bol": {},
-    "cs": {},
-    "eol": {}
+    }
   }
 }

@@ -195,10 +195,10 @@ test('compile-never-throws: a same atom', () => {
   const after = (...forward: object[]) => search({ from: 'w', forward });
   assert.deepEqual(errorsOf(conf({ w: W, t: after({ same: 'w' }, { tag: 'w' }) })), []);
   oneError(after({ same: 'nope' }), `${at}[0].same`, /unknown tag "nope"/);
-  oneError(after({ same: '^' }), `${at}[0].same`, /unknown tag/);
+  oneError(after({ same: '^' }), `${at}[0].same`, /not a root tag/);
   oneError(after({ same: 3 }), `${at}[0].same`, /non-empty string/);
   oneError(after({ same: 'bad' }), `${at}[0].same`, /not a root tag/);
   for (const key of ['as', 'optional', 'tag']) oneError(after({ same: 'w', [key]: 'w' }), `${at}[0].${key}`, /unknown key/);
-  oneError(after({ rx: '/a/u' }, { tag: 'w', optional: true }, { same: 'w' }), `${at}[2]`, /same atom after a regex atom/);
+  oneError(after({ rx: '/a/u' }, { tag: 'w', optional: true }, { same: 'w' }), `${at}[2]`, /may not follow a regex atom/);
   oneError(search({ from: 'w', back: [{ same: 'w' }] }), 'tags.bad.search[0].back[0]', /forward only/);
 });

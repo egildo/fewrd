@@ -95,10 +95,10 @@ function same(a: Obj, path: string, ctx: Ctx, errs: Errors): Atom<RegExp> | unde
   const before = errs.length;
   unknownKeys(a, KEYS.same, path, errs);
   // A root tag's rows are complete before any search runs, so what a search repeats cannot change between passes.
-  if (!isText(a.same)) errs.push({ path: `${path}.same`, message: 'must be a non-empty string (a tag name)' });
-  else if (!ctx.declared.has(a.same)) errs.push({ path: `${path}.same`, message: `unknown tag "${a.same}"` });
-  else if (!ctx.roots.has(a.same)) errs.push({ path: `${path}.same`, message: `"${a.same}" is not a root tag, and same repeats only what an rx found` });
-  return errs.length > before ? undefined : { same: a.same as string };
+  tagName(a.same, `${path}.same`, ctx, errs);
+  if (errs.length > before) return;
+  if (!ctx.roots.has(a.same as string)) return void errs.push({ path: `${path}.same`, message: `"${a.same}" is not a root tag (one with rx)` });
+  return { same: a.same as string };
 }
 
 function atom(a: unknown, path: string, ctx: Ctx, errs: Errors): Atom<RegExp> | undefined {
@@ -136,8 +136,7 @@ function atoms(v: unknown, path: string, ctx: Ctx, errs: Errors, back = false): 
     const compiled = atom(a, p, ctx, errs);
     const isRx = isObj(a) && 'rx' in a;
     if (isRx && rxOpen) errs.push({ path: p, message: 'two regex atoms in a row (optional atoms between do not separate them): merge them into one pattern' });
-    if (isObj(a) && 'same' in a && back) errs.push({ path: p, message: 'a same atom goes forward only' });
-    else if (isObj(a) && 'same' in a && rxOpen) errs.push({ path: p, message: 'a same atom after a regex atom (optional atoms between do not separate them): only a row can end what a regex takes' });
+    if (isObj(a) && 'same' in a && (back || rxOpen)) errs.push({ path: p, message: back ? 'a same atom goes forward only' : 'a same atom may not follow a regex atom, optional atoms between them or not' });
     rxOpen = isRx || (rxOpen && isObj(a) && a.optional === true);
     return compiled;
   });

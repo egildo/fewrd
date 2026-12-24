@@ -2,9 +2,13 @@
   "name": "fewrd-lab-markdown",
   "private": true,
   "type": "module",
-  "description": "The markdown lab: confs, samples, a runner, and a race against commonmark.",
+  "description": "A test bench for fewrd: a conf that reads Markdown, checked against commonmark.",
   "scripts": {
-    "race": "node race.ts"
+    "gen": "node gen.ts",
+    "check": "node check.ts",
+    "race": "node race.ts",
+    "size": "node size.ts",
+    "editor": "vite editor"
   },
   "devDependencies": {
     "commonmark": "0.31.2",

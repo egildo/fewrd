@@ -34,7 +34,7 @@ function valid(s: S, v: unknown): boolean {
 }
 
 /** What only compile can know: names, the regex engine, and the order of atoms. */
-const BEYOND = /unknown tag|unknown resolver|unknown pattern|circular pattern|Invalid (?:regular expression|flags)|outermost atom|two regex atoms|not a root tag|same atom after a regex/;
+const BEYOND = /unknown tag|unknown resolver|unknown pattern|circular pattern|Invalid (?:regular expression|flags)|outermost atom|two regex atoms|not a root tag|may not follow a regex/;
 const resolvers = Object.fromEntries(['protocol', 'cig', 'amount', 'date', 'lower', 'phone', 'ipv4', 'datetime', 'money'].map((n) => [n, () => '']));
 
 /** Every way of breaking one place of a conf: a key gone, a key too many, a value of another type or out of its set. */

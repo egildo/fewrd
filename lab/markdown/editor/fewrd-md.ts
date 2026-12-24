@@ -7,11 +7,8 @@
 // hidden by CSS on every line but the caret's, so the caret always sits on a
 // line shown in full and the source can always be read back.
 
-import { compile, dom, find, type Node } from '../../../src/index.ts';
-import data from '../step13.json' with { type: 'json' };
-
-const { conf, errors } = compile(data);
-if (errors.length) console.error('fewrd-md conf errors', errors);
+import type { Node } from '../../../src/index.ts';
+import { read } from '../markdown.ts';
 
 /**
  * Markup, hidden away from the caret's line: each marker tag with the constructs it is
@@ -21,7 +18,7 @@ if (errors.length) console.error('fewrd-md conf errors', errors);
  */
 const MARK: Record<string, string[]> = {
   hmark: ['*'], qmark: ['*'], br: ['*'], sxu: ['*'],
-  at_dash: ['*'], at_star: ['*'], at_plus: ['*'], mark_dash: ['*'], mark_star: ['*'], mark_plus: ['*'],
+  mark_dash: ['*'], mark_star: ['*'], mark_plus: ['*'],
   bo: ['bold'], bc: ['bold'], ubo: ['bold'], ubc: ['bold'],
   io: ['italic'], ic: ['italic'], uio: ['italic'], uic: ['italic'],
   tick: ['code'],
@@ -30,16 +27,13 @@ const MARK: Record<string, string[]> = {
 /** `tags` from the outermost down to the leaf: markup when one of them is a marker inside its construct. */
 const isMark = (tags: string[]) => tags.some((t, i) => MARK[t]?.some((c) => c === '*' || tags.slice(0, i).includes(c)));
 /** Bullet markers, drawn as a dot when hidden. */
-const BULLET = /^(at|mark)_(dash|star|plus)$/;
-/** Leading spaces become `·`, newlines `¶`, one for one, so spans stay true (the lab's stand-in for a lines switch). */
-const prep = (src: string) => src.replace(/^ +/gm, (sp) => '·'.repeat(sp.length)).replace(/\n/g, '¶');
+const BULLET = /^mark_(dash|star|plus)$/;
 
 type Line = { start: number; classes: Set<string>; pieces: { text: string; classes: string[] }[] };
 
 /** The source read by fewrd, as lines of classed pieces. */
 function lines(src: string): Line[] {
-  const text = prep(src);
-  const tree = dom(text, find(text, conf), conf);
+  const tree = read(src);
   const out: Line[] = [{ start: 0, classes: new Set(), pieces: [] }];
   const leaf = (n: Node, chain: string[]) => {
     const tags = [...chain, n.tag, ...(n.also ?? [])];
@@ -57,7 +51,7 @@ function lines(src: string): Line[] {
       add('heading', tags.includes('heading') || (tags.includes('setext') && !tags.includes('sxu')));
       add('underline', tags.includes('sxu'));
       add('pre', tags.includes('fenced'));
-      add('li', tags.some((t) => t.startsWith('line_')));
+      add('li', tags.some((t) => t.startsWith('mark_')));
       add('quote', tags.includes('quote'));
       add('rule', tags.includes('hr') && !tags.includes('setext'));
       for (const t of tags) if (/^h[1-6]$/.test(t) && !tags.includes('sxu')) line.classes.add(t);
