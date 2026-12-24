@@ -11,7 +11,7 @@ import { passes } from './passes.ts';
 export type Derivation = { steps: readonly Step[]; value?: string };
 /** What the walk did with a row, and the row that decided it. A twin is told by `twinOf`, not by its note. */
 export type Note = { outcome: 'node' | 'crosses' | 'inside' | 'blocked'; by?: Row; needs?: Row };
-type Candidate = { row: Row; weak: boolean; opaque: boolean; rank: number };
+type Candidate = { row: Row; group: number; rank: number };
 
 const isEdge = (row: Row) => row[0] === '^' || row[0] === '$';
 
@@ -43,7 +43,8 @@ export function select(text: string, chart: Chart, conf: Conf<RegExp, Resolve>, 
       if (lo < 0 || hi < 0) throw new Error(`${tag} (${a},${b}) is not on a boundary of the text: is this the chart of another text?`);
       const row: Row = [tag, [lo, hi]];
       all.push(row);
-      candidates.push({ row, weak: conf.tags[tag].weak === true, opaque: conf.tags[tag].opaque === true, rank: r });
+      const { weak, opaque } = conf.tags[tag];
+      candidates.push({ row, group: (weak ? 2 : 0) + (opaque ? 0 : 1), rank: r });
     }
   }
   const span = (row: Row) => `(${at[row[1][0]]},${at[row[1][1]]})`;
@@ -123,8 +124,7 @@ export function select(text: string, chart: Chart, conf: Conf<RegExp, Resolve>, 
   // Selection. Order: non-weak first, then opaque, then longer, then earlier key in `tags`, then earlier start.
   candidates.sort(
     (a, b) =>
-      Number(a.weak) - Number(b.weak) ||
-      Number(b.opaque) - Number(a.opaque) ||
+      a.group - b.group ||
       b.row[1][1] - b.row[1][0] - (a.row[1][1] - a.row[1][0]) ||
       a.rank - b.rank ||
       a.row[1][0] - b.row[1][0],
@@ -157,10 +157,8 @@ export function select(text: string, chart: Chart, conf: Conf<RegExp, Resolve>, 
   const closed: Row[] = [];
   const shut = ([, [a, b]]: Row) => closed.find(([, [lo, hi]]) => lo <= a && b <= hi && b - a < hi - lo);
   function close(row: Row): true {
-    if (conf.tags[row[0]].opaque) {
-      closed.push(row);
-      trail.push(() => closed.pop());
-    }
+    closed.push(row);
+    trail.push(() => closed.pop());
     return true;
   }
   // For the notes alone.
@@ -228,7 +226,8 @@ export function select(text: string, chart: Chart, conf: Conf<RegExp, Resolve>, 
     if (notes && owner) forcedBy.set(row, owner);
     const mark = trail.length;
     choose(row);
-    if (!conf.tags[row[0]].search || force(row, row)) return close(row);
+    const { search, opaque } = conf.tags[row[0]];
+    if (!search || force(row, row)) return opaque ? close(row) : true;
     undoTo(mark);
     return false;
   }

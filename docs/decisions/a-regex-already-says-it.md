@@ -19,5 +19,5 @@ None of these is part of the conf:
 ## Consequences
 
 - The conf reads every sample as before, and agrees with commonmark on slightly more random texts.
-- `stop` was also an index: with it a gap ended at the nearest stop row, where a regex atom between two atoms tries every row on its far side. The lab's conf is faster without these words at 4 kB of Markdown and slower at 17 kB. fewrd works at subject length, so that is no reason to keep one.
+- `stop` was also an index: with it a gap ended at the nearest stop row, where a regex atom between two atoms tries every row on its far side. Without these words the lab takes about as long on 4 kB of Markdown and nearly three times as long on 17 kB. fewrd works at subject length, so that is no reason to keep one.
 - A forced twin brings in no derivation of its own, as before. The lab had changed that for a list of one item; its conf now builds such a list itself.
