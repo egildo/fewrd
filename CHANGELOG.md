@@ -33,7 +33,7 @@ The functions of 1.0 keep their signatures. `find` and `dom` are corrected, a co
 
 ### Size and speed
 
-The core grows from 7.0 to 8.1 kB gzipped. Real subjects take the same time as before; a long list grown by a search from its own tag is far faster, some twenty times on 160 words.
+The core grows from 7.0 to 8.1 kB gzipped. Real subjects take a few percent longer; a long list grown by a search from its own tag is far faster, some twenty times on 160 words.
 
 ### The project
 
