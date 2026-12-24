@@ -24,7 +24,7 @@ Each exclusion is a choice, and each has a price if it is ever added back.
 
 **Not a place for code in data.** A conf is JSON and names its resolvers; nothing in it is evaluated. *Adding it back* means a conf file becomes an attack surface and can no longer be reviewed as config.
 
-**Not locale-aware or time-aware.** The same text and conf give the same chart everywhere, always. *Adding it back* means caching by text and conf version stops being correct.
+**Not locale-aware or time-aware.** The same text and conf give the same chart everywhere, always. *Adding it back* means caching by text, conf version and fewrd version stops being correct.
 
 **Not an editor that saves.** The playground and `fewrd-play` show and edit a conf live, and write nothing back. *Adding it back* means a write path on a local server and a story for conflicts with the file on disk.
 

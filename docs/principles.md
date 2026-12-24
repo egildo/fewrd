@@ -14,7 +14,7 @@ When a principle and the [vision](vision.md) collide, the vision decides what fe
 
 **Forbids** a change to what `find`, `dom`, `hidden` or `gist` return that does not change the rules in the reference (the rules of finding in `docs/reference/finding.md`, selection in `docs/reference/tree.md`, the rules of the fold in `docs/reference/fold.md`) in the same change. Forbids nondeterminism: no locale, no clock, no dependence on object key order in `find`. The chart depends on the text and the conf only; the tree on the text, the chart and the conf, and within the library the key order of `tags` is read in one place, selection's tiebreak (the playground also uses it to order chips and colours).
 
-**From** callers who cache a chart by text and conf version and fold one tree many ways. An undocumented or nondeterministic change breaks that silently.
+**From** callers who cache a chart by text, conf version and fewrd version, and fold one tree many ways. A nondeterministic change breaks that silently, and so does one no release documents.
 
 ## Cases are the test truth
 
