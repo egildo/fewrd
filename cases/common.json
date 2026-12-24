@@ -61,5 +61,12 @@
     "text": "OPS-1284 😀: https://ci.example.com/browse/OPS-1284 and https://medium.com/@bob/2026-10-15/v1.2.3?p=50%25#top by @bob",
     "fold": ["version", "email", "phone", "ip", "date", "percent", "ticket", "handle", "hashtag"],
     "gist": "😀: https://ci.example.com/browse/OPS-1284 and https://medium.com/@bob/2026-10-15/v1.2.3?p=50%25#top by"
+  },
+  {
+    "name": "A build link, numbers folded",
+    "conf": "common",
+    "text": "Build failed: https://ci.example.com/job/deploy/1284 after 12 retries",
+    "fold": ["number"],
+    "gist": "Build failed: https://ci.example.com/job/deploy/1284 after retries"
   }
 ]

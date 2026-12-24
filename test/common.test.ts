@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { compile, dom, find } from '../src/index.ts';
+import { compile, dom, find, type Node } from '../src/index.ts';
 import { common, commonResolvers } from '../confs/common.ts';
 import data from '../confs/common.json' with { type: 'json' };
 import cases from '../cases/common.json' with { type: 'json' };
@@ -49,10 +49,16 @@ test('common-conf: a phone number written without spaces', () => {
   assert.deepEqual(phones('+12345678901234567890'), []);
 });
 
-test('common-conf: no code is found inside a link, and one after it is', () => {
+test('common-conf: a link is one leaf, and a code after it is a node', () => {
   const text = '(https://x.com/@bob/OPS-1284/v1.2.3/2026-10-15/+44-20-7946-0958?p=50%25#top) http://10.0.0.1/a https://u.n@host.com/x OPS-1284 @bob';
-  const chart = find(text, common);
-  const got = ['version', 'email', 'phone', 'ip', 'date', 'percent', 'ticket', 'handle', 'hashtag'].flatMap((t) => chart.spans(t).map(([a, b]) => `${t} ${text.slice(a, b)}`));
-  assert.deepEqual(got, ['ticket OPS-1284', 'handle @bob']);
-  assert.deepEqual(find('HTTPS://CI.EXAMPLE.COM/BROWSE/OPS-1284', common).spans('ticket'), [], 'a scheme in capitals');
+  const nodes = (s: string) => {
+    const outer = (n: Node): Node[] => (n.tag === 'doc' || n.tag === 'paren' ? n.children.flatMap(outer) : [n]);
+    const all = outer(dom(s, find(s, common), common)).filter((n) => !['text', 'sep'].includes(n.tag));
+    assert.ok(all.every((n) => n.tag !== 'url' || !n.children.length));
+    return all.map((n) => `${n.tag} ${s.slice(n.start, n.end)}`);
+  };
+  assert.deepEqual(nodes(text), [
+    'url https://x.com/@bob/OPS-1284/v1.2.3/2026-10-15/+44-20-7946-0958?p=50%25#top', 'url http://10.0.0.1/a', 'url https://u.n@host.com/x', 'ticket OPS-1284', 'handle @bob',
+  ]);
+  assert.deepEqual(nodes('HTTPS://CI.EXAMPLE.COM/BROWSE/OPS-1284'), ['url HTTPS://CI.EXAMPLE.COM/BROWSE/OPS-1284'], 'a scheme in capitals');
 });
