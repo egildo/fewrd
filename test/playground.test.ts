@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { greyed, lanes, segments, slot, treeLines, wrap } from '../src/grid.ts';
+import { greyed, lanes, reasons, segments, slot, treeLines, wrap } from '../src/grid.ts';
 import { Chart, type Span } from '../src/index.ts';
 import { build, type Tags } from './tree.ts';
 
@@ -99,4 +99,12 @@ test('playground-palette: slot keeps neighbours apart and every first-lap tag di
   assert.equal(new Set(Array.from({ length: 12 }, (_, i) => slot(i))).size, 12);
   assert.equal(slot(-1), 0);
   for (let i = 0; i < 40; i++) assert.notEqual(slot(i), slot(i + 1));
+});
+
+test('playground-popover: reasons', () => {
+  assert.deepEqual(reasons({ row: ['x', [0, 9]], outcome: 'node' }), []);
+  assert.deepEqual(reasons({ row: ['x', [0, 9]], outcome: 'twin', by: ['y', [0, 9]] }), ['twin of y']);
+  assert.deepEqual(reasons({ row: ['x', [0, 9]], outcome: 'crosses', by: ['y', [5, 12]] }), ['not kept: crosses y (5, 12)']);
+  assert.deepEqual(reasons({ row: ['x', [0, 9]], outcome: 'inside', by: ['x', [0, 12]], took: [['a', [0, 4]], ['b', [4, 9]]] }), ['not kept: inside x (0, 12)', 'built from a (0, 4), b (4, 9)']);
+  assert.deepEqual(reasons({ row: ['x', [0, 9]], outcome: 'blocked', by: ['y', [5, 12]], needs: ['b', [4, 9]] }), ['not kept: needs b (4, 9), which crosses y (5, 12)']);
 });

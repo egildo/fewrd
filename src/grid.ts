@@ -1,11 +1,13 @@
 // The playground's geometry, pure and testable: wrapping the text into lines,
 // cutting a row into per-line pieces, stacking rows into lanes, the tree as
-// lines, the hidden leaves as spans, and a tag's band colour. Not a public
-// entry: the playground imports it, the tests import it, nobody else.
+// lines, the hidden leaves as spans, a tag's band colour, and what the popover
+// says of a row. Not a public entry: the playground imports it, the tests import
+// it, nobody else.
 
 import type { Row, Span } from './chart.ts';
 import type { Node } from './dom.ts';
 import { hidden, type Fold } from './fold.ts';
+import type { Why } from './why.ts';
 
 export type { Row };
 
@@ -80,3 +82,15 @@ export const HUES = [20, 50, 80, 110, 140, 170, 200, 230, 260, 290, 320, 350];
 
 /** The band slot of the tag at place `i` in its conf: a step of 5 slots is 150° of hue, so neighbours differ; the second lap shifts by one. */
 export const slot = (i: number): number => (Math.max(0, i) * 5 + Math.floor(Math.max(0, i) / HUES.length)) % HUES.length;
+
+/** What the popover says about a row: why the tree dropped it, or whose twin it is; and, on a composed row, what it was built from. */
+export function reasons({ outcome, by, needs, took }: Why): string[] {
+  const at = ([tag, [a, b]]: Row) => `${tag} (${a}, ${b})`;
+  const said =
+    outcome === 'twin' ? `twin of ${by![0]}`
+    : outcome === 'crosses' ? `not kept: crosses ${at(by!)}`
+    : outcome === 'inside' ? `not kept: inside ${at(by!)}`
+    : outcome === 'blocked' ? `not kept: needs ${at(needs!)}, which crosses ${at(by!)}`
+    : undefined;
+  return [...(said ? [said] : []), ...(took ? [`built from ${took.map(at).join(', ')}`] : [])];
+}

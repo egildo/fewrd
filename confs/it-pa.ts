@@ -14,7 +14,11 @@ function isoDate(d: string): string | null {
 
 export const itPaResolvers: Record<string, Resolve> = {
   protocol: (p) => p.value.match(/\d{7}/)?.[0] ?? null,
-  cig: (p) => (/\p{L}/u.test(p.value) && /\d/.test(p.value) ? p.value : null),
+  // The code alone, its last ten characters, whether or not a label comes before it.
+  cig: (p) => {
+    const code = p.value.slice(-10);
+    return /[A-Z]/.test(code) && /\d/.test(code) ? code : null;
+  },
   amount: (p) => {
     const number = p.value.match(/\d+(?:\.\d{3})*(?:,\d{1,2})?/)?.[0];
     if (number === undefined) return null;

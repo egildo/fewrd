@@ -1,6 +1,6 @@
 # Optional labels
 
-**Status:** open. No construct exists yet; this records the gap and its witnesses.
+**Status:** settled in December 2026 by [a-search-may-have-only-from](a-search-may-have-only-from.md).
 
 ## Context
 

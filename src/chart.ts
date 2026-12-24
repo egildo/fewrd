@@ -31,10 +31,9 @@ const byPosition = (a: Span, b: Span) => a[0] - b[0] || a[1] - b[1];
 const byName = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 const NONE: readonly Span[] = [];
 
-/**
- * ponytail: `has` and `before` scan a tag's sorted list and `after` binary-searches
- * it; `*` visits every tag. Enough at subject length; index by position if subjects grow.
- */
+// ponytail: `has` and `before` scan a tag's sorted list and `after` binary-searches
+// it; `*` visits every tag. Enough at subject length; index by position if subjects grow.
+/** The rows of one text under one conf: a map from tag to its spans, sorted. Immutable. */
 export class Chart {
   readonly #rows: ReadonlyMap<string, readonly Span[]>;
   readonly #n: number;

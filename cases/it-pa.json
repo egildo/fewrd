@@ -89,5 +89,12 @@
     "text": "Integrazione dell'ID 551143 - Richiesta",
     "fold": ["provvedimento"],
     "gist": "Integrazione - Richiesta"
+  },
+  {
+    "name": "Codes without a label",
+    "conf": "it-pa",
+    "text": "Impegno sul SC09.3161 - toner 8841203A5F - saldo del 12/09/2026… CUP J12H20000120005 e J12H20000120006",
+    "fold": ["cig", "cup", "chapter"],
+    "gist": "Impegno - toner - saldo del 12/09/2026… e"
   }
 ]

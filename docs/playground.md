@@ -1,10 +1,10 @@
 # The playground's design
 
-The playground is where a conf author sees what a conf does to real text: every row of the chart on the characters it covers, the tree `dom` chose, and the gist under a fold. This is its design as it stands after three rounds of review in September 2026; how to open and use it is in the [README](../README.md#playground), and the code is `src/playground.ts` with its geometry in `src/grid.ts`.
+The playground is where a conf author sees what a conf does to real text: every row of the chart on the characters it covers, the tree `dom` chose, and the gist under a fold. This is its design. How to open and use it is in [Try a conf live](how-to/try-a-conf-live.md), what each control does is in [`mount`](reference/mount.md#what-it-draws), and the code is `src/playground.ts`, with its pure parts in `src/grid.ts`.
 
 ## Core choices
 
-**The case is the page.** One case shows at a time. A sticky bar holds the conf button (below 1700 px), the word fewrd, ‹, `n / 21`, ›, a jump menu grouped by conf, and a theme switch. ← and → step through the cases unless focus is in a text field or a menu.
+**The case is the page.** One case shows at a time. A sticky bar holds the conf button (below 1700 px), the word fewrd, ‹, a counter such as `3 / 23`, ›, a jump menu grouped by conf, and a theme switch. ← and → step through the cases unless focus is in a text field or a menu.
 
 **A span is a distance.** The text sits on a character grid in JetBrains Mono, ligatures off, one character to a `1ch` cell, wrapped at spaces to as many columns as the card holds, measured in the grid's own font. Monospace is used only where positions must be legible, the grid and the conf editor; everything else is Inter, with tabular figures for spans.
 
@@ -59,7 +59,8 @@ The chips of tags in the tree come first, in conf order. Reset appears once the 
 
 ## The popover
 
-- It shows the swatch and the tag, the span as `(start, end)`, the value when the row is a node with one, and a note when the row is a twin ("twin of x") or was not kept ("not kept by the tree").
+- It shows the swatch and the tag, the span as `(start, end)`, the value when the row is a node with one, and a note when the row is a twin or was not kept.
+- The note is one of "twin of x", "not kept: crosses x (a, b)", "not kept: inside x (a, b)" and "not kept: needs x (a, b), which crosses y (c, d)". A composed row, kept or not, adds "built from x (a, b), y (c, d)", the `from` row first. The words come from [`why`](reference/tree.md#why-a-row-is-not-in-the-tree).
 - It is fixed-position, centred on the band piece, clamped 8 px from the viewport edges.
 - It sits above the text line, never over the characters it describes. When that would run under the sticky bar, it goes below the last lane of the line. A 10 px arrow points at the band's centre.
 - It follows scroll and resize while open, and goes on leave, blur and every redraw.
@@ -73,7 +74,8 @@ The chips of tags in the tree come first, in conf order. Reset appears once the 
 - Broken JSON: a red border on the editor, "Invalid JSON. Showing the last good chart." with the parser's message, and the grid dimmed.
 - Compile errors: "n errors in the conf. The tags that compiled are drawn.", then one line per error, `path (tag): message`.
 - A tree that could not be built: "No gist: the tree could not be built.", and the error in place of the tree.
-- Unknown conf: "No conf named x." No cases: "No cases to show."
+- A text `find` failed on: "Could not find:" and the error.
+- Unknown conf: "No conf named “x”." No cases: "No cases to show."
 
 ## Tokens
 

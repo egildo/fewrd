@@ -1,5 +1,5 @@
 {
-  "version": "it-pa@4",
+  "version": "it-pa@5",
   "patterns": {
     "DATE": "\\d{1,2}[\\/.\\-]\\d{1,2}[\\/.\\-]\\d{4}",
     "SEP": "(?:\\s|[,;:](?=\\s|$)|(?<=^|\\s)-(?=\\s|$))+",
@@ -21,14 +21,17 @@
       ] },
       { "from": "protocol", "back": [ { "tag": "sep", "optional": true }, { "tag": "channel", "as": "channel" } ] }
     ] },
-    "cig": { "search": [
-      { "from": "cig-code", "back": [ { "tag": "sep", "optional": true }, { "tag": "cig-word", "as": "label" } ] }
+    "cig": { "resolve": "cig", "search": [
+      { "from": "cig-code", "back": [ { "tag": "sep", "optional": true }, { "tag": "cig-word", "as": "label" } ] },
+      { "from": "cig-code" }
     ] },
     "cup": { "search": [
-      { "from": "cup-code", "back": [ { "tag": "sep", "optional": true }, { "tag": "cup-word", "as": "label" } ] }
+      { "from": "cup-code", "back": [ { "tag": "sep", "optional": true }, { "tag": "cup-word", "as": "label" } ] },
+      { "from": "cup-code" }
     ] },
     "chapter": { "search": [
-      { "from": "chapter-code", "back": [ { "tag": "sep", "optional": true }, { "tag": "chapter-word", "as": "label" } ] }
+      { "from": "chapter-code", "back": [ { "tag": "sep", "optional": true }, { "tag": "chapter-word", "as": "label" } ] },
+      { "from": "chapter-code" }
     ] },
     "cdr": { "search": [
       { "from": "cdr-code", "back": [ { "tag": "sep", "optional": true }, { "tag": "cdr-word", "as": "label" } ] }

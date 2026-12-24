@@ -54,5 +54,12 @@
     "text": "Lunch is on the terrace today",
     "fold": ["reply-chain", "url", "email", "phone", "ip", "ticket", "handle", "hashtag"],
     "gist": "Lunch is on the terrace today"
+  },
+  {
+    "name": "Links that hold codes",
+    "conf": "common",
+    "text": "OPS-1284 😀: https://ci.example.com/browse/OPS-1284 and https://medium.com/@bob/2026-10-15/v1.2.3?p=50%25#top by @bob",
+    "fold": ["version", "email", "phone", "ip", "date", "percent", "ticket", "handle", "hashtag"],
+    "gist": "😀: https://ci.example.com/browse/OPS-1284 and https://medium.com/@bob/2026-10-15/v1.2.3?p=50%25#top by"
   }
 ]

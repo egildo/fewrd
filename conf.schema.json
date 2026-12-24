@@ -1,0 +1,68 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "fewrd conf",
+  "description": "What recurs in a domain, as data. compile() from 'fewrd' has the last word: it also checks tag, pattern and resolver names.",
+  "type": "object",
+  "required": ["version", "tags"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "description": "Where this schema is, such as ./node_modules/fewrd/conf.schema.json. Read by editors only." },
+    "version": { "type": "string", "minLength": 1, "description": "Keys a cached chart, such as shop@1: change it whenever a change to the conf can change what find returns." },
+    "patterns": {
+      "type": "object",
+      "description": "Named pattern sources, without slashes or flags. %{NAME} splices one in as a single group.",
+      "propertyNames": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
+      "additionalProperties": { "type": "string" }
+    },
+    "tags": {
+      "type": "object",
+      "description": "The kinds of thing to find. On a tie the earlier key wins.",
+      "propertyNames": { "not": { "enum": ["^", "$", "*", "doc", "text", "__proto__"] } },
+      "additionalProperties": { "$ref": "#/definitions/tag" }
+    }
+  },
+  "definitions": {
+    "pattern": { "type": "string", "pattern": "^/[\\s\\S]*/[a-z]*$", "description": "A regular expression as /source/flags, every backslash doubled. Longest alternative first." },
+    "tag": {
+      "type": "object",
+      "additionalProperties": false,
+      "oneOf": [{ "required": ["rx"] }, { "required": ["search"] }],
+      "properties": {
+        "rx": { "$ref": "#/definitions/pattern" },
+        "search": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/search" }, "description": "Builds the tag from another tag's rows." },
+        "resolve": { "type": "string", "description": "The name of a function passed to compile: the row's value, or null for not this tag after all." },
+        "weak": { "type": "boolean", "description": "Fills only what the other tags leave." },
+        "fate": {
+          "enum": ["separator", "connector", "bracket"],
+          "description": "separator: only the strongest survives where a fold cuts. connector: goes when what follows it goes. bracket: goes when everything inside it goes."
+        }
+      }
+    },
+    "search": {
+      "type": "object",
+      "required": ["from"],
+      "additionalProperties": false,
+      "not": { "required": ["back", "forward"] },
+      "properties": {
+        "from": { "type": "string", "minLength": 1, "description": "The tag whose rows this search starts from. With neither back nor forward, each of them is a row of this tag too." },
+        "back": { "$ref": "#/definitions/atoms", "description": "Leftward from the row's start, nearest first." },
+        "forward": { "$ref": "#/definitions/atoms", "description": "Rightward from the row's end, nearest first." }
+      }
+    },
+    "atoms": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/atom" } },
+    "atom": {
+      "type": "object",
+      "additionalProperties": false,
+      "oneOf": [{ "required": ["tag"] }, { "required": ["rx"] }],
+      "properties": {
+        "tag": {
+          "description": "A tag, or a list of them; ^ is the start of the text, $ its end, * any tag.",
+          "oneOf": [{ "type": "string", "minLength": 1 }, { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }]
+        },
+        "rx": { "$ref": "#/definitions/pattern" },
+        "as": { "type": "string", "minLength": 1, "not": { "enum": ["value", "__proto__", "^", "$", "*"] }, "description": "The role: the name what this atom took goes by, in attrs and in the resolver." },
+        "optional": { "type": "boolean", "description": "Tried with and without. Never on the last atom." }
+      }
+    }
+  }
+}

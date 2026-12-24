@@ -308,30 +308,35 @@ test('quickstart: a conf by hand', () => {
   );
 });
 
-test('readme: the quick start prints what the README shows', () => {
-  const { conf, errors } = compile(
-    {
-      version: 'shop@1',
-      patterns: { SKU: '[A-Z]{3}-\\d{4}' },
-      tags: {
-        sku: { resolve: 'upper', search: [{ from: 'sku-code', back: [{ tag: 'sep', optional: true }, { tag: 'sku-word', as: 'label' }] }] },
-        'sku-code': { rx: '/%{SKU}/iu' },
-        'sku-word': { rx: '/sku|code/iu' },
-        sep: { rx: '/[\\s:]+/u' },
-      },
-    },
-    { resolvers: { upper: (p) => p.value.toUpperCase() } },
-  );
-  assert.deepEqual(errors, []);
-  const chart = find('Refund approved - SKU: abc-1234 - customer notified', conf);
-  assert.deepEqual(chart.spans('sku'), [[18, 31]]);
-  assert.deepEqual(chart.spans('sku-code'), [[23, 31]]);
-  assert.equal(
-    JSON.stringify(chart),
-    '{"$":[[51,51]],"^":[[0,0]],"sep":[[6,7],[15,16],[17,18],[21,23],[22,23],[31,32],[33,34],[42,43]],"sku":[[18,31]],"sku-code":[[23,31]],"sku-word":[[18,21]]}',
-  );
-  assert.deepEqual(chart.after('sep', 22), [22, 23]);
-  assert.deepEqual(chart.before('sep', 22), [17, 18]);
-  assert.deepEqual(chart.after('*', 23), [23, 31]);
-  assert.equal(chart.size(), 13);
+test('no composed row has an edge inside an expanded character', () => {
+  const tags = { a: { rx: '/a/u' }, c: { search: [{ from: 'a', forward: [{ rx: '/\\./u' }] }] }, d: { search: [{ from: 'a', forward: [{ rx: '/\\.+/u' }] }] } };
+  const chart = run(tags, 'a…');
+  assert.deepEqual(chart.c ?? [], []);
+  assert.deepEqual(chart.d ?? [], [[0, 2]]);
+});
+
+test('passes-to-a-fixpoint: a row that only an atom can reach is found when the from row is old', () => {
+  // `x` starts from `w`, a root row, and needs `late`, which only pass two makes.
+  const tags = {
+    w: { rx: '/[a-z]+/u' }, sp: { rx: '/ /u' }, n: { rx: '/\\d/u' }, dash: { rx: '/-/u' },
+    mid: { search: [{ from: 'n', forward: [{ tag: 'dash' }] }] },
+    late: { search: [{ from: 'mid', forward: [{ tag: 'n' }] }] },
+    x: { search: [{ from: 'w', forward: [{ tag: 'sp' }, { tag: 'late' }] }] },
+  };
+  assert.deepEqual(run(tags, 'ab 1-2').x ?? [], [[0, 6]]);
+});
+
+test('a search with only from: its tag on the span of each from row', () => {
+  const tags = {
+    cig: { search: [{ from: 'code', back: [{ tag: 'sp', optional: true }, { tag: 'lbl', as: 'label' }] }, { from: 'code' }] },
+    code: { rx: '/[A-Z0-9]{4,}/u' }, lbl: { rx: '/cig/iu' }, sp: { rx: '/ /u' },
+  };
+  assert.deepEqual(run(tags, 'cig A123 B456').cig ?? [], [[0, 8], [4, 8], [9, 13]]);
+});
+
+test('a search with only from: the resolver may refuse, and a cycle stops', () => {
+  const short: Resolve = (p) => (p.value.length < 3 ? p.value : null);
+  assert.deepEqual(run({ w: { rx: '/[a-z]+/u' }, s: { resolve: 'short', search: [{ from: 'w' }] } }, 'ab cde', { short }).s ?? [], [[0, 2]]);
+  const cycle = run({ a: { search: [{ from: 'b' }, { from: 'w' }] }, b: { search: [{ from: 'a' }] }, w: { rx: '/[a-z]+/u' } }, 'xy');
+  assert.deepEqual([cycle.a ?? [], cycle.b ?? []], [[[0, 2]], [[0, 2]]]);
 });

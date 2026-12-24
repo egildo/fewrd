@@ -287,3 +287,54 @@ test('leaves-partition-text: astral characters and a collapsed run', () => {
   const doc = build({ w: rx('[a-z]+') }, '😀 ab   cd').doc;
   assert.deepEqual(doc.children.filter((n) => n.tag === 'w').map((n) => [n.start, n.end]), [[3, 5], [8, 10]]);
 });
+
+test('a role takes the value find gave the row, not that of the first search in order', () => {
+  const tags = {
+    w: rx('[a-z]+'), sp: rx(' '), bang: rx('!'),
+    p: { search: [{ from: 'w', forward: [{ tag: 'sp' }, { tag: 'w' }] }] },
+    x: { resolve: 'k', search: [{ from: 'p', forward: [{ tag: 'sp' }, { tag: 'w', as: 'k' }] }, { from: 'w', forward: [{ tag: 'sp', as: 'k' }, { tag: 'w' }, { tag: 'sp' }, { tag: 'w' }] }] },
+    y: { resolve: 'space', search: [{ from: 'bang', back: [{ tag: 'x', as: 'v' }] }] },
+  };
+  const { doc } = build(tags, 'a b c!', { k: (r) => r.k ?? null, space: (r) => (r.v === ' ' ? 'ok' : null) });
+  assert.deepEqual([doc.children[0].tag, doc.children[0].value], ['y', 'ok']);
+});
+
+test('dom reads the chart find made when an expanded character follows a resolved row', () => {
+  const tags = { d: { rx: '/\\d+/u', resolve: 'num' }, w: rx('[a-z]+') };
+  const { doc } = build(tags, '12… 34😀 56½', { num: (r) => (/^\d+$/.test(r.value) ? r.value : null) });
+  assert.deepEqual(doc.children.filter((n) => n.tag === 'd').map((n) => n.value), ['12', '34']);
+});
+
+test('a refusal at dom time names the tag that refused, not the one whose role read it', () => {
+  const tags = {
+    w: rx('[a-z]+'), bang: rx('!'),
+    x: { resolve: 'x', search: [{ from: 'w', forward: [{ rx: '/ /u' }, { tag: 'w' }] }] },
+    y: { resolve: 'y', search: [{ from: 'bang', back: [{ tag: 'x', as: 'v' }] }] },
+  };
+  const y: Resolve = (r) => (r.v === 'ok' ? 'ok' : null);
+  const chart = find('a b!', compiled(tags, { x: () => 'ok', y }));
+  assert.throws(() => dom('a b!', chart, compiled(tags, { x: () => null, y })), /resolver of "x" refused \(0,3\) at dom time/);
+});
+
+test('outer-wins-same-tag: a twin counts', () => {
+  assert.equal(treeOf({ ver: rx('\\d+\\.\\d+'), num: rx('\\d+(?:\\.\\d+)?') }, '1.5'), lines('doc (0,3)', '  ver (0,3) "1.5" also=[num]'));
+});
+
+test('outer-wins-same-tag: a forced row is exempt', () => {
+  const tags = { p: rx('\\(.*?\\)', { weak: true }), x: rx('x'), b: { search: [{ from: 'p', back: [{ tag: 'x' }] }] } };
+  assert.equal(treeOf(tags, '(x(y)'), lines('doc (0,5)', '  p (0,5) "(x(y)"', '    text (0,1) "("', '    b (1,5) "x(y)"', '      x (1,2) "x"', '      p (2,5) "(y)"'));
+});
+
+test('a search with only from: a labelled code keeps its label, a bare one is a twin', () => {
+  const tags = {
+    cig: { search: [{ from: 'code', back: [{ tag: 'sp', optional: true }, { tag: 'lbl', as: 'label' }] }, { from: 'code' }] },
+    code: rx('[A-Z0-9]{4,}'), lbl: { rx: '/cig/iu' }, sp: rx(' '),
+  };
+  assert.equal(treeOf(tags, 'cig A123 B456'), lines(
+    'doc (0,13)',
+    '  cig (0,8) "cig A123" attrs={ label: → lbl (0,3) }',
+    '    lbl (0,3) "cig"', '    sp (3,4) " "', '    code (4,8) "A123"',
+    '  sp (8,9) " "',
+    '  cig (9,13) "B456" also=[code]',
+  ));
+});
