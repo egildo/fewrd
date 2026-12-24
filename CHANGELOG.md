@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+`fewrd-play` 0.2.0 is on npm. It opens the conf of fewrd 1.0 and later; 0.1.0 opened the books of 0.3.0.
+
+Documentation only: [the principles](docs/principles.md) and [the vision](docs/vision.md) now name the fewrd version among the things a cached chart depends on.
+
 ## 1.1.0
 
 **Drop every chart you cached with an earlier version.** The chart of a text that holds `…`, `½`, an emoji or an accent typed as a letter and a mark may differ now under the same `conf.version`, and an old one can give a wrong tree or make `dom` throw. Put the fewrd version in the key from now on: see [Cache a chart](docs/how-to/cache-a-chart.md).

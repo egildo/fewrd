@@ -138,5 +138,4 @@ Simplifications that are right at subject length and wrong past it. Each is mark
 - name globs in tag atoms, such as `cig-*`;
 - a twin-rule table, per-pair rules for twins;
 - `glued`, a root match allowed to cut a word;
-- HTML output from fewrd, which [the vision](vision.md) excludes today: taking it up means amending the vision first;
-- publishing `fewrd-play` 0.2.0: npm has 0.1.0, which opens the books of fewrd 0.3.0; replacing it is its own act.
+- HTML output from fewrd, which [the vision](vision.md) excludes today: taking it up means amending the vision first.

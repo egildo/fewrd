@@ -38,7 +38,7 @@ For the two domain confs in this repository, `confs/it-pa.json` and `confs/commo
 
 ## Open a folder of your own
 
-For a conf of your own, with your own texts. Run `fewrd-play` from a checkout of fewrd: the one on npm, 0.1.0, still opens the books of fewrd 0.3.0 and not a conf.
+For a conf of your own, with your own texts. `fewrd-play` opens it from any project, with no checkout of fewrd; it needs Node 22.13 or later.
 
 1. Make a folder that holds your conf as `conf.json`, and optionally your cases and resolvers:
 
@@ -52,17 +52,17 @@ For a conf of your own, with your own texts. Run `fewrd-play` from a checkout of
 
    The format of each file is in the [fewrd-play README](../../play/README.md#the-folder).
 
-2. In the fewrd checkout, install the dependencies and build fewrd:
+2. In your project, install fewrd and `fewrd-play`:
 
    ```bash
-   pnpm install
-   pnpm build
+   npm install fewrd
+   npm install -D fewrd-play
    ```
 
 3. Open the folder:
 
    ```bash
-   node play/cli.ts path/to/folder --fewrd dist --open
+   npx fewrd-play path/to/folder --open
    ```
 
    The playground opens in your browser. It listens on 127.0.0.1 only.

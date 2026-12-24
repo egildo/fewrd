@@ -4,12 +4,11 @@ Open a conf folder of your own in the [fewrd](https://codeberg.org/egildo/fewrd)
 
 A dev tool, packaged apart from `fewrd` so none of it ships with your code. It has no dependencies of its own: it serves the `fewrd` your project already has installed, and needs Node 22.13 or later.
 
-**Status:** this is 0.2.0, which is not on npm yet. The `fewrd-play` there, 0.1.0, opens the books of fewrd 0.3.0 and does not read a conf. Once 0.2.0 is out, run `npm install -D fewrd-play` and `npx fewrd-play path/to/folder --open`. Publishing it will compile `cli.ts` and `server.ts` into `play/dist/` with `tsc` (`prepack`), since Node does not strip types inside `node_modules`. Until then, run it from a checkout of the fewrd repository, whose loop runs TypeScript directly:
+In a project that has `fewrd` 1.0 or later:
 
 ```bash
-pnpm install
-pnpm build                                            # fewrd's dist/, which the page loads
-node play/cli.ts path/to/folder --fewrd dist --open
+npm install -D fewrd-play
+npx fewrd-play path/to/folder --open
 ```
 
 ## The folder
