@@ -185,3 +185,20 @@ test('reserved-doc-and-text: an atom naming doc is an unknown tag', () => {
     oneError(search({ from: name, forward: [{ tag: 'w' }] }), 'tags.bad.search[0].from', /unknown tag/);
   }
 });
+
+test('compile-never-throws: opaque is a boolean', () => {
+  oneError({ rx: '/a/u', opaque: 'yes' }, 'tags.bad.opaque', /boolean/);
+  assert.equal(compile(conf({ w: { ...W, opaque: true } })).conf.tags.w!.opaque, true);
+});
+test('compile-never-throws: a same atom', () => {
+  const at = 'tags.bad.search[0].forward';
+  const after = (...forward: object[]) => search({ from: 'w', forward });
+  assert.deepEqual(errorsOf(conf({ w: W, t: after({ same: 'w' }, { tag: 'w' }) })), []);
+  oneError(after({ same: 'nope' }), `${at}[0].same`, /unknown tag "nope"/);
+  oneError(after({ same: '^' }), `${at}[0].same`, /unknown tag/);
+  oneError(after({ same: 3 }), `${at}[0].same`, /non-empty string/);
+  oneError(after({ same: 'bad' }), `${at}[0].same`, /not a root tag/);
+  for (const key of ['as', 'optional', 'tag']) oneError(after({ same: 'w', [key]: 'w' }), `${at}[0].${key}`, /unknown key/);
+  oneError(after({ rx: '/a/u' }, { tag: 'w', optional: true }, { same: 'w' }), `${at}[2]`, /same atom after a regex atom/);
+  oneError(search({ from: 'w', back: [{ same: 'w' }] }), 'tags.bad.search[0].back[0]', /forward only/);
+});

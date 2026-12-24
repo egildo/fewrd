@@ -32,6 +32,7 @@
         "search": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/search" }, "description": "Builds the tag from another tag's rows." },
         "resolve": { "type": "string", "description": "The name of a function passed to compile: the row's value, or null for not this tag after all." },
         "weak": { "type": "boolean", "description": "Fills only what the other tags leave." },
+        "opaque": { "type": "boolean", "description": "Chosen before the other tags, and no other row gets inside it, as with a link." },
         "fate": {
           "enum": ["separator", "connector", "bracket"],
           "description": "separator: only the strongest survives where a fold cuts. connector: goes when what follows it goes. bracket: goes when everything inside it goes."
@@ -46,10 +47,23 @@
       "properties": {
         "from": { "type": "string", "minLength": 1, "description": "The tag whose rows this search starts from. With neither back nor forward, each of them is a row of this tag too." },
         "back": { "$ref": "#/definitions/atoms", "description": "Leftward from the row's start, nearest first." },
-        "forward": { "$ref": "#/definitions/atoms", "description": "Rightward from the row's end, nearest first." }
+        "forward": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "oneOf": [{ "$ref": "#/definitions/atom" }, { "$ref": "#/definitions/same" }] },
+          "description": "Rightward from the row's end, nearest first."
+        }
       }
     },
     "atoms": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/atom" } },
+    "same": {
+      "type": "object",
+      "required": ["same"],
+      "additionalProperties": false,
+      "properties": {
+        "same": { "type": "string", "minLength": 1, "description": "A root tag: takes once more the text of its row that ends where the from row starts, or nothing when there is none." }
+      }
+    },
     "atom": {
       "type": "object",
       "additionalProperties": false,

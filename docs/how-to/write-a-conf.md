@@ -203,6 +203,12 @@ For a tag that may cover what a more precise tag should, such as a run of capita
 
 - Add `"weak": true` to the vague tag. Its rows fill only what the other tags leave.
 
+## Keep codes out of a longer thing
+
+For a tag whose inside is one thing to the reader, such as a link, where a code found inside it would leave half a link when folded.
+
+- Add `"opaque": true` to the longer tag. It is chosen first, and no other tag gets inside it. The chart still holds the codes, so a program that reads the chart sees them.
+
 ## Choose between two overlapping tags
 
 For two tags whose rows are equally long and overlap, where the tree should keep one.

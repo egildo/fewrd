@@ -2,7 +2,7 @@
 // composed one was forced by. Read by dom.ts, which builds the tree, and by
 // why.ts, which reports what the walk did with every row. Internal.
 
-import { edges, rel, type Chart, type Row, type Span } from './chart.ts';
+import { edges, rel, type Chart, type Edges, type Row, type Span } from './chart.ts';
 import type { Conf, Resolve } from './conf.ts';
 import { derive, type Step } from './derive.ts';
 import { isBoundary, normalise } from './normalise.ts';
@@ -11,13 +11,14 @@ import { passes } from './passes.ts';
 export type Derivation = { steps: readonly Step[]; value?: string };
 /** What the walk did with a row, and the row that decided it. A twin is told by `twinOf`, not by its note. */
 export type Note = { outcome: 'node' | 'crosses' | 'inside' | 'blocked'; by?: Row; needs?: Row };
-type Candidate = { row: Row; weak: boolean; rank: number };
+type Candidate = { row: Row; weak: boolean; opaque: boolean; rank: number };
 
 const isEdge = (row: Row) => row[0] === '^' || row[0] === '$';
 
 // ponytail: the crossing test walks the boundaries inside the row (O(its length))
-// and the same-tag test scans the chosen rows and the twins of that tag; a composed row's
-// derivations are all enumerated, as in `find`. An interval tree if subjects grow.
+// and the same-tag test scans the chosen rows and the twins of that tag, the opaque test
+// every chosen opaque row; a composed row's derivations are all enumerated, as in `find`.
+// An interval tree if subjects grow.
 /** With `notes`, the walk also writes there what it did with each row; without, it spends nothing on them. */
 export function select(text: string, chart: Chart, conf: Conf<RegExp, Resolve>, notes?: Map<Row, Note>) {
   const copy = normalise(text);
@@ -42,7 +43,7 @@ export function select(text: string, chart: Chart, conf: Conf<RegExp, Resolve>, 
       if (lo < 0 || hi < 0) throw new Error(`${tag} (${a},${b}) is not on a boundary of the text: is this the chart of another text?`);
       const row: Row = [tag, [lo, hi]];
       all.push(row);
-      candidates.push({ row, weak: conf.tags[tag].weak === true, rank: r });
+      candidates.push({ row, weak: conf.tags[tag].weak === true, opaque: conf.tags[tag].opaque === true, rank: r });
     }
   }
   const span = (row: Row) => `(${at[row[1][0]]},${at[row[1][1]]})`;
@@ -66,6 +67,10 @@ export function select(text: string, chart: Chart, conf: Conf<RegExp, Resolve>, 
     return rows;
   }
 
+  /** The whole chart by edge, for the row a same atom repeats, built when the first one asks. */
+  let edgesOfAll: Edges | undefined;
+  const whole = () => (edgesOfAll ??= edges(all));
+
   function derivationsOf(row: Row): Derivation[] {
     const known = derivations.get(row);
     if (known) return known;
@@ -84,7 +89,7 @@ export function select(text: string, chart: Chart, conf: Conf<RegExp, Resolve>, 
           const value = def.resolve({ ...roles, value: s.slice(lo, hi) });
           if (value === null) refused = true;
           else out.push({ steps, value });
-        });
+        }, whole);
       }
     }
     if (!out.length) throw new Error(refused ? `resolver of "${tag}" refused ${span(row)} at dom time` : `no derivation of ${tag} ${span(row)}: is this the chart of this conf?`);
@@ -115,10 +120,11 @@ export function select(text: string, chart: Chart, conf: Conf<RegExp, Resolve>, 
     return v;
   }
 
-  // Selection. Order: non-weak first, then longer, then earlier key in `tags`, then earlier start.
+  // Selection. Order: non-weak first, then opaque, then longer, then earlier key in `tags`, then earlier start.
   candidates.sort(
     (a, b) =>
       Number(a.weak) - Number(b.weak) ||
+      Number(b.opaque) - Number(a.opaque) ||
       b.row[1][1] - b.row[1][0] - (a.row[1][1] - a.row[1][0]) ||
       a.rank - b.rank ||
       a.row[1][0] - b.row[1][0],
@@ -147,6 +153,16 @@ export function select(text: string, chart: Chart, conf: Conf<RegExp, Resolve>, 
     for (let p = a + 1; p < b; p++) if (reach[p] > b || root[p] < a) return true;
     return false;
   };
+  /** The opaque rows chosen, each once its own derivation is in: from then on nothing gets inside. */
+  const closed: Row[] = [];
+  const shut = ([, [a, b]]: Row) => closed.find(([, [lo, hi]]) => lo <= a && b <= hi && b - a < hi - lo);
+  function close(row: Row): true {
+    if (conf.tags[row[0]].opaque) {
+      closed.push(row);
+      trail.push(() => closed.pop());
+    }
+    return true;
+  }
   // For the notes alone.
   /** The chosen row in the way of a row that crosses the set. */
   const crossed = (row: Row) => chosen.find((c) => rel(c[1], row[1]).startsWith('overlap'));
@@ -195,21 +211,24 @@ export function select(text: string, chart: Chart, conf: Conf<RegExp, Resolve>, 
    * once. `owner` is the composed row being forced: a row of its own tag is not a
    * node, its own derivation is forced instead (the outermost row of a
    * self-grown tag absorbs its chain). A derivation any of whose rows crosses a
-   * chosen row is skipped for the next; with none left the row is not chosen.
-   * A forced row skips the walk's same-tag test and nothing else.
+   * chosen row, or lies inside a chosen opaque one, is skipped for the next; with
+   * none left the row is not chosen. A forced row skips the walk's same-tag test
+   * and nothing else.
    */
   function take(row: Row, owner?: Row): boolean {
     if (row[0] === owner?.[0]) return force(row, owner);
     const there = bySpan.get(spanKey(row));
-    if (there) return there[0] === row[0] || twin(row, there);
-    if (crosses(row[1])) {
-      if (notes) blocked = { by: crossed(row), needs: row };
+    if (there?.[0] === row[0]) return true;
+    const over = shut(row);
+    if (!over && there) return twin(row, there);
+    if (over || crosses(row[1])) {
+      if (notes) blocked = { by: over ?? crossed(row), needs: row };
       return false;
     }
     if (notes && owner) forcedBy.set(row, owner);
     const mark = trail.length;
     choose(row);
-    if (!conf.tags[row[0]].search || force(row, row)) return true;
+    if (!conf.tags[row[0]].search || force(row, row)) return close(row);
     undoTo(mark);
     return false;
   }
@@ -234,7 +253,7 @@ export function select(text: string, chart: Chart, conf: Conf<RegExp, Resolve>, 
       notes?.set(row, { outcome: 'crosses', by: crossed(row) });
       continue;
     }
-    const outer = byTag.get(row[0])?.find((c) => c[1][0] <= row[1][0] && row[1][1] <= c[1][1]);
+    const outer = shut(row) ?? byTag.get(row[0])?.find((c) => c[1][0] <= row[1][0] && row[1][1] <= c[1][1]);
     if (outer) {
       notes?.set(row, { outcome: 'inside', by: outer });
       continue;

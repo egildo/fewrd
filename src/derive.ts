@@ -38,6 +38,8 @@ interface Pending {
  * One search from one row: every way its atoms can be taken, outward from the
  * row's edge, calling `emit` with the extent, the roles and the steps of each
  * derivation (the `from` row first). `valueOf` is the value a role takes from a row.
+ * `whole` is the edges of the whole chart, where a same atom looks: the row it repeats
+ * lies just outside the span, and `dom` gives in `ix` only the rows inside it.
  *
  * ponytail: a depth-first enumeration, exponential in the number of optional
  * atoms of one search; a `*` atom on a search that grows from its own tag makes
@@ -51,6 +53,7 @@ export function derive(
   search: Search<RegExp>,
   from: Row,
   emit: (lo: number, hi: number, roles: Roles, steps: readonly Step[]) => void,
+  whole: () => Edges = () => ix,
 ): void {
   const forward = search.forward !== undefined;
   const atoms: Atom<RegExp>[] = search.forward ?? search.back ?? [];
@@ -74,6 +77,13 @@ export function derive(
       return;
     }
     const atom = atoms[i];
+    if ('same' in atom) {
+      // The rows at an edge come in the chart's order, so the first is the longest. `compile` lets it go forward only.
+      const row = whole().ends.get(from[1][0])?.find(([tag]) => tag === atom.same);
+      const want = row ? text.slice(...row[1]) : '';
+      if (text.startsWith(want, cursor)) go(i + 1, cursor + want.length, lo, cursor + want.length, roles, steps);
+      return;
+    }
     if (atom.optional) go(i + 1, cursor, lo, hi, roles, steps, pending);
     if ('rx' in atom) {
       if (!pending) go(i + 1, cursor, lo, hi, roles, steps, { rx: atom.rx, ...(atom.as !== undefined && { as: atom.as }) });
@@ -90,11 +100,11 @@ export function derive(
       return;
     }
     // The pending regex spans exactly the gap between the cursor and the row this atom takes.
-    const whole = pinned(pending.rx, 'whole');
+    const exact = pinned(pending.rx, 'whole');
     for (const row of ix.all) {
       if (!wants(row[0]) || (forward ? row[1][0] < cursor : row[1][1] > cursor)) continue;
       const gap = forward ? text.slice(cursor, row[1][0]) : text.slice(row[1][1], cursor);
-      if (whole.test(gap)) take(row, bind(roles, pending.as, gap), grab(steps, pending.as, gap));
+      if (exact.test(gap)) take(row, bind(roles, pending.as, gap), grab(steps, pending.as, gap));
     }
   };
   go(0, forward ? from[1][1] : from[1][0], from[1][0], from[1][1], {}, [{ row: from }]);

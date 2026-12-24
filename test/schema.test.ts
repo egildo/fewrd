@@ -34,7 +34,7 @@ function valid(s: S, v: unknown): boolean {
 }
 
 /** What only compile can know: names, the regex engine, and the order of atoms. */
-const BEYOND = /unknown tag|unknown resolver|unknown pattern|circular pattern|Invalid (?:regular expression|flags)|outermost atom|two regex atoms/;
+const BEYOND = /unknown tag|unknown resolver|unknown pattern|circular pattern|Invalid (?:regular expression|flags)|outermost atom|two regex atoms|not a root tag|same atom after a regex/;
 const resolvers = Object.fromEntries(['protocol', 'cig', 'amount', 'date', 'lower', 'phone', 'ipv4', 'datetime', 'money'].map((n) => [n, () => '']));
 
 /** Every way of breaking one place of a conf: a key gone, a key too many, a value of another type or out of its set. */
@@ -42,7 +42,7 @@ function* mutants(v: unknown, put: (x: unknown) => unknown): Generator<unknown> 
   for (const x of [null, 1, true, '', 'zz', '/a/u', '^', 'value', [], {}, ['zz']]) yield put(x);
   if (Array.isArray(v)) for (const [i, x] of v.entries()) yield* mutants(x, (y) => put(v.with(i, y)));
   if (!obj(v)) return;
-  for (const k of ['zz', 'doc', 'rx', 'tag', 'search', 'back', 'forward', 'as', 'optional', 'weak', 'fate', 'resolve']) if (!(k in v)) yield put({ ...v, [k]: 'zz' });
+  for (const k of ['zz', 'doc', 'rx', 'tag', 'search', 'back', 'forward', 'as', 'optional', 'same', 'weak', 'opaque', 'fate', 'resolve']) if (!(k in v)) yield put({ ...v, [k]: 'zz' });
   for (const [k, x] of Object.entries(v)) {
     const { [k]: _, ...rest } = v;
     yield put(rest);
@@ -72,13 +72,17 @@ test('schema: every reserved name, as a tag and as a role: the schema and compil
   }
 });
 
-test('schema: what the domain confs do not hold: $schema, only from, a list of tags, both directions', () => {
+test('schema: what the domain confs do not hold: $schema, only from, a list of tags, both directions, a same atom, opaque', () => {
   const atoms = [{ tag: ['a', '^'] }];
   const holding = (search: object) => ({ $schema: './conf.schema.json', version: 't@1', tags: { a: { rx: '/a/u' }, b: { search: [search] } } });
-  for (const search of [{ from: 'a' }, { from: 'a', back: atoms }, { from: 'a', forward: atoms }]) {
+  for (const search of [{ from: 'a' }, { from: 'a', back: atoms }, { from: 'a', forward: atoms }, { from: 'a', forward: [{ same: 'a' }, ...atoms] }]) {
     assert.ok(valid(schema, holding(search)));
     for (const m of mutants(holding(search), (x) => x)) agree(m, JSON.stringify(m));
   }
+  const backward = holding({ from: 'a', back: [{ same: 'a' }, ...atoms] });
+  assert.equal(valid(schema, backward), false);
+  agree(backward, 'a same atom going back');
+  for (const opaque of [true, false, 'yes', 1, null]) agree({ version: 't@1', tags: { a: { rx: '/a/u', opaque } } }, `opaque ${opaque}`);
   const both = holding({ from: 'a', back: atoms, forward: atoms });
   assert.equal(valid(schema, both), false);
   agree(both, 'both directions');

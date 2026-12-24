@@ -107,4 +107,5 @@ test('playground-popover: reasons', () => {
   assert.deepEqual(reasons({ row: ['x', [0, 9]], outcome: 'crosses', by: ['y', [5, 12]] }), ['not kept: crosses y (5, 12)']);
   assert.deepEqual(reasons({ row: ['x', [0, 9]], outcome: 'inside', by: ['x', [0, 12]], took: [['a', [0, 4]], ['b', [4, 9]]] }), ['not kept: inside x (0, 12)', 'built from a (0, 4), b (4, 9)']);
   assert.deepEqual(reasons({ row: ['x', [0, 9]], outcome: 'blocked', by: ['y', [5, 12]], needs: ['b', [4, 9]] }), ['not kept: needs b (4, 9), which crosses y (5, 12)']);
+  assert.deepEqual(reasons({ row: ['x', [0, 9]], outcome: 'blocked', by: ['y', [2, 12]], needs: ['b', [4, 9]] }), ['not kept: needs b (4, 9), which is inside y (2, 12)']);
 });

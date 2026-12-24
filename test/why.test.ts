@@ -72,3 +72,10 @@ test('why: it answers for every row, and agrees with the tree, on every case', (
     }
   }
 });
+
+test('why: an opaque row shuts out what is inside it, and stops a derivation that reaches in', () => {
+  const tags = { t: { search: [{ from: 'b', forward: [{ tag: 'z' }] }] }, link: rx('h:\\S+ y', { opaque: true }), out: { search: [{ from: 'n', forward: [{ rx: '/.*/u' }, { tag: 'b' }] }] }, n: rx('1'), b: rx('b'), z: rx('b z') };
+  assert.deepEqual(said(tags, '1 h:/b y', 'b', 5, 6), { outcome: 'inside', by: ['link', [2, 8]] });
+  const holding = { ...tags, out: { search: [{ from: 'n', forward: [{ rx: '/.*/u' }, { tag: 'b' }, { tag: 'y' }] }] }, y: rx(' y') };
+  assert.deepEqual(said(holding, '1 h:/b y', 'out', 0, 8), { outcome: 'blocked', by: ['link', [2, 8]], needs: ['b', [5, 6]], took: [['n', [0, 1]], ['b', [5, 6]], ['y', [6, 8]]] });
+});

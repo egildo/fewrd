@@ -340,3 +340,21 @@ test('a search with only from: the resolver may refuse, and a cycle stops', () =
   const cycle = run({ a: { search: [{ from: 'b' }, { from: 'w' }] }, b: { search: [{ from: 'a' }] }, w: { rx: '/[a-z]+/u' } }, 'xy');
   assert.deepEqual([cycle.a ?? [], cycle.b ?? []], [[[0, 2]], [[0, 2]]]);
 });
+
+// A list by its lead: a mark stands in for indentation, which normalisation folds to one space.
+const LEAD = {
+  run: { search: [{ from: 'w', forward: [{ tag: 'nl' }, { same: 'lead' }, { tag: 'w' }] }, { from: 'run', forward: [{ tag: 'nl' }, { same: 'lead' }, { tag: 'w' }] }] },
+  w: { rx: '/[a-z]+/u' }, lead: { rx: '/·+/u' }, nl: { rx: '/¶/u' },
+};
+test('a same atom repeats the longest row of its tag that ends where the search starts', () => {
+  assert.deepEqual(run(LEAD, '··a¶··b¶····c¶··d').run, [[2, 7]]);
+  assert.deepEqual(run(LEAD, '··a¶··b¶··c').run, [[2, 7], [2, 11], [6, 11]]);
+});
+test('a same atom takes nothing when no such row is there', () => {
+  assert.deepEqual(run(LEAD, 'a¶b¶··c').run, [[0, 3]]);
+});
+test('a same atom as the last one, and a rooted tag its resolver refused', () => {
+  const tags = { w: { rx: '/[a-z]+/u' }, q: { rx: '/~+/u', resolve: 'one' }, x: { search: [{ from: 'w', forward: [{ same: 'q' }] }] } };
+  const one: Resolve = (p) => (p.value === '~' ? p.value : null);
+  assert.deepEqual(run(tags, '~a~ ~~b~~', { one }).x, [[1, 3], [6, 8]]);
+});

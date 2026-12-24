@@ -86,11 +86,12 @@ export const slot = (i: number): number => (Math.max(0, i) * 5 + Math.floor(Math
 /** What the popover says about a row: why the tree dropped it, or whose twin it is; and, on a composed row, what it was built from. */
 export function reasons({ outcome, by, needs, took }: Why): string[] {
   const at = ([tag, [a, b]]: Row) => `${tag} (${a}, ${b})`;
+  const holds = (outer: Row, row: Row) => outer[1][0] <= row[1][0] && row[1][1] <= outer[1][1];
   const said =
     outcome === 'twin' ? `twin of ${by![0]}`
     : outcome === 'crosses' ? `not kept: crosses ${at(by!)}`
     : outcome === 'inside' ? `not kept: inside ${at(by!)}`
-    : outcome === 'blocked' ? `not kept: needs ${at(needs!)}, which crosses ${at(by!)}`
+    : outcome === 'blocked' ? `not kept: needs ${at(needs!)}, which ${holds(by!, needs!) ? 'is inside' : 'crosses'} ${at(by!)}`
     : undefined;
   return [...(said ? [said] : []), ...(took ? [`built from ${took.map(at).join(', ')}`] : [])];
 }

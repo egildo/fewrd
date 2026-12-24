@@ -14,11 +14,12 @@ The closed vocabulary of fewrd: one name per thing, the name the code uses. A te
 - **search**: One way of building a composed tag: a `from` tag, and at most one list of atoms, walked `back` or `forward` from each of its rows. With only `from`, each of its rows is a row of the composed tag too. `Search` in `src/conf.ts`.
 - **anchor**: A search's `from` row, the one row it grows from. It names the principle [One anchor per search](principles.md#one-anchor-per-search).
 - **self-grown**: Said of a composed tag with a search whose `from` is the tag itself, which is how repetition is written. Its partial rows stay in the chart, and selection keeps the outermost.
-- **atom**: One step of a search: a tag atom (`tag`, a name or a list) takes a row, a regex atom (`rx`) takes a stretch of the text. Either may have `as` and `optional`. `Atom` in `src/conf.ts`.
+- **atom**: One step of a search: a tag atom (`tag`, a name or a list) takes a row, a regex atom (`rx`) takes a stretch of the text, and either may have `as` and `optional`; a **same** atom (`same`) takes, going forward, the text of the row of a root tag that ends where the search's `from` row starts, once more. `Atom` in `src/conf.ts`.
 - **optional**: On an atom: the search is tried with and without it. The outermost atom may not be optional.
 - **the reserved names**: `^` (the start of the text, a row at `(0,0)`), `$` (its end, a row at `(n,n)`) and `*` (any tag), usable in atoms and never declared; `doc` and `text`, the tree's own tags, never declared nor used in atoms; `__proto__`, neither a tag nor a role; and `value`, which no role may take. `RESERVED`, `TREE` and `ROLE_RESERVED` in `src/conf.ts`.
 - **resolve, resolver**: `resolve` on a tag names a **resolver**, a function passed to `compile` that takes `{ value, ...roles }` and returns the row's value, or `null` to refuse the row. The only code a conf reaches. `Resolve` in `src/conf.ts`.
 - **weak**: On a tag: its rows are walked after every other row in selection, so they fill only what is left. Not read by `find`.
+- **opaque**: On a tag: its rows are walked before the others in selection, weak ones apart, and a chosen one lets no row inside it but those its own derivation took. Not read by `find`.
 - **fate**: On a tag, copied onto its nodes: `separator`, `connector` or `bracket`, the three ways the fold treats a node specially. Not read by `find`. `Fate` in `src/conf.ts`.
 - **key order**: The order of the keys of `tags`, kept by `compile`. Within the library, selection's tiebreak and nothing else; the playground also orders chips and colours by it.
 - **compile error**: `{ path, tag, message }`, one problem in a conf. `compile` returns them and never throws; a tag with any is left out. `CompileError` in `src/conf.ts`.
@@ -72,6 +73,7 @@ The closed vocabulary of fewrd: one name per thing, the name the code uses. A te
 
 - **domain**: A conf for one kind of text, kept in this repository with everything around it: the conf as data, `confs/<name>.json`; its resolvers, `confs/<name>.ts`; its cases, `cases/<name>.json`; and a test that reads them. Adding one never changes `src/`.
 - **case**: A named text with the conf it is found with, and optionally the `fold` it opens with and the `gist` that fold should give. `cases/*.json`; `PlaygroundCase` in `src/playground.ts`.
+- **lab**: A test bench for the engine on a kind of text it is not meant for, `lab/`. It is neither a domain nor part of the package.
 - **playground**: The page that shows one case at a time: the chart on a character grid, the tree, the gist, the tags, a live conf editor. `mount` in `src/playground.ts`; its design in [playground.md](playground.md).
 - **band**: A row drawn on the playground's grid, an underline under the characters it covers.
 - **lane**: One level of bands under a line of the grid; rows that overlap take different lanes. `lanes` in `src/grid.ts`.

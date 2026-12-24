@@ -25,9 +25,13 @@ ref: from num, back [sp optional, lbl]; from num     on "ref #1 #2"
 
 **Atoms meet the cursor.** The **cursor** is the edge the search has reached. A tag atom takes a row that meets it: starts there going forward, ends there going back. A regex atom matches the text: between two atoms it must match exactly the gap up to the row the next atom takes, and it sees that gap alone, so a lookahead in it cannot see the row beyond; as the last atom it matches at the cursor. Every way the atoms can be taken is a **derivation**, and all of them are kept: nothing is possessive.
 
+A same atom takes a stretch equal to the text of the row of its tag that ends where the `from` row starts, the longest if there are several, and takes nothing if there is none. It names a root tag, so what it repeats is known before any search runs.
+
 ```
 quote: from said, forward [rx /.+/ as body, $]     on "Ann said: see you"   →  quote (4,17)
 ref: from num, back [sp optional, lbl]             on "ref #1 ref#2"        →  ref (0,6) (7,12)
+run: from n, forward [sp, same cur, n]             on "€5 €6 $7"           →  run (1,5)
+run: from n, forward [sp, same cur, n]             on "5 6 €7"             →  run (0,3)
 ```
 
 **Composed rows are filtered like root rows.** A composed tag with `resolve` keeps a derivation only if its resolver accepts `{ value, ...roles }`. Values are worked out on the way and never stored in the chart.

@@ -12,12 +12,14 @@ export type Tag<P = string, R = string> = {
   search?: Search<P>[];
   resolve?: R;
   weak?: boolean;
+  opaque?: boolean;
   fate?: Fate;
 };
 export type Search<P = string> = { from: string; back?: Atom<P>[]; forward?: Atom<P>[] };
 export type Atom<P = string> =
   | { tag: string | string[]; as?: string; optional?: boolean }
-  | { rx: P; as?: string; optional?: boolean };
+  | { rx: P; as?: string; optional?: boolean }
+  | { same: string };
 export type Resolve = (row: { readonly value: string } & Readonly<Record<string, string>>) => string | null;
 export interface CompileError {
   path: string;
@@ -35,9 +37,10 @@ const LOST = '__proto__';
 const ROLE_RESERVED = ['value', LOST, ...RESERVED];
 const KEYS = {
   conf: ['$schema', 'version', 'patterns', 'tags'],
-  tag: ['rx', 'search', 'resolve', 'weak', 'fate'],
+  tag: ['rx', 'search', 'resolve', 'weak', 'opaque', 'fate'],
   search: ['from', 'back', 'forward'],
   atom: ['tag', 'rx', 'as', 'optional'],
+  same: ['same'],
 };
 
 const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
@@ -49,6 +52,7 @@ type Ctx = {
   patterns: ReadonlyMap<string, string>;
   resolvers: Readonly<Record<string, Resolve>>;
   declared: ReadonlySet<string>;
+  roots: ReadonlySet<string>;
 };
 
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -87,11 +91,22 @@ function tagName(v: unknown, path: string, ctx: Ctx, errs: Errors): void {
   if (!RESERVED.includes(v) && !ctx.declared.has(v)) errs.push({ path, message: `unknown tag "${v}"` });
 }
 
+function same(a: Obj, path: string, ctx: Ctx, errs: Errors): Atom<RegExp> | undefined {
+  const before = errs.length;
+  unknownKeys(a, KEYS.same, path, errs);
+  // A root tag's rows are complete before any search runs, so what a search repeats cannot change between passes.
+  if (!isText(a.same)) errs.push({ path: `${path}.same`, message: 'must be a non-empty string (a tag name)' });
+  else if (!ctx.declared.has(a.same)) errs.push({ path: `${path}.same`, message: `unknown tag "${a.same}"` });
+  else if (!ctx.roots.has(a.same)) errs.push({ path: `${path}.same`, message: `"${a.same}" is not a root tag, and same repeats only what an rx found` });
+  return errs.length > before ? undefined : { same: a.same as string };
+}
+
 function atom(a: unknown, path: string, ctx: Ctx, errs: Errors): Atom<RegExp> | undefined {
   if (!isObj(a)) return void errs.push({ path, message: 'must be an object (an atom)' });
   const before = errs.length;
+  if ('same' in a) return same(a, path, ctx, errs);
   unknownKeys(a, KEYS.atom, path, errs);
-  if ('tag' in a === 'rx' in a) errs.push({ path, message: 'must have exactly one of tag and rx' });
+  if ('tag' in a === 'rx' in a) errs.push({ path, message: 'must have exactly one of tag and rx, or same alone' });
   if (a.as !== undefined) {
     if (!isText(a.as)) errs.push({ path: `${path}.as`, message: 'must be a non-empty string (a role name)' });
     else if (ROLE_RESERVED.includes(a.as)) errs.push({ path: `${path}.as`, message: `"${a.as}" is reserved and cannot name a role` });
@@ -110,7 +125,7 @@ function atom(a: unknown, path: string, ctx: Ctx, errs: Errors): Atom<RegExp> | 
   return rx ? { rx, ...extra } : { tag: a.tag as string | string[], ...extra };
 }
 
-function atoms(v: unknown, path: string, ctx: Ctx, errs: Errors): Atom<RegExp>[] | undefined {
+function atoms(v: unknown, path: string, ctx: Ctx, errs: Errors, back = false): Atom<RegExp>[] | undefined {
   if (!Array.isArray(v) || !v.length) return void errs.push({ path, message: 'must be a non-empty array of atoms' });
   const before = errs.length;
   // A regex atom's extent is set by the row the next taken atom lands on, so
@@ -121,6 +136,8 @@ function atoms(v: unknown, path: string, ctx: Ctx, errs: Errors): Atom<RegExp>[]
     const compiled = atom(a, p, ctx, errs);
     const isRx = isObj(a) && 'rx' in a;
     if (isRx && rxOpen) errs.push({ path: p, message: 'two regex atoms in a row (optional atoms between do not separate them): merge them into one pattern' });
+    if (isObj(a) && 'same' in a && back) errs.push({ path: p, message: 'a same atom goes forward only' });
+    else if (isObj(a) && 'same' in a && rxOpen) errs.push({ path: p, message: 'a same atom after a regex atom (optional atoms between do not separate them): only a row can end what a regex takes' });
     rxOpen = isRx || (rxOpen && isObj(a) && a.optional === true);
     return compiled;
   });
@@ -137,7 +154,7 @@ function search(s: unknown, path: string, ctx: Ctx, errs: Errors): Search<RegExp
   if (!isText(s.from)) errs.push({ path: `${path}.from`, message: 'must be a non-empty string (a tag name)' });
   else if (RESERVED.includes(s.from) || !ctx.declared.has(s.from)) errs.push({ path: `${path}.from`, message: `unknown tag "${s.from}"` });
   if ('back' in s && 'forward' in s) errs.push({ path, message: 'must have at most one of back and forward' });
-  const back = 'back' in s ? atoms(s.back, `${path}.back`, ctx, errs) : undefined;
+  const back = 'back' in s ? atoms(s.back, `${path}.back`, ctx, errs, true) : undefined;
   const forward = 'forward' in s ? atoms(s.forward, `${path}.forward`, ctx, errs) : undefined;
   if (errs.length > before) return;
   return { from: s.from as string, ...(back && { back }), ...(forward && { forward }) };
@@ -161,6 +178,7 @@ function tag(t: unknown, path: string, ctx: Ctx, errs: Errors): Tag<RegExp, Reso
     else resolve = ctx.resolvers[t.resolve];
   }
   if (t.weak !== undefined && typeof t.weak !== 'boolean') errs.push({ path: `${path}.weak`, message: 'must be a boolean' });
+  if (t.opaque !== undefined && typeof t.opaque !== 'boolean') errs.push({ path: `${path}.opaque`, message: 'must be a boolean' });
   if (t.fate !== undefined && t.fate !== 'separator' && t.fate !== 'connector' && t.fate !== 'bracket') errs.push({ path: `${path}.fate`, message: 'must be "separator", "connector" or "bracket"' });
   if (errs.length > before) return;
   return {
@@ -168,6 +186,7 @@ function tag(t: unknown, path: string, ctx: Ctx, errs: Errors): Tag<RegExp, Reso
     ...(searches && { search: searches }),
     ...(resolve && { resolve }),
     ...(t.weak === true && { weak: true }),
+    ...(t.opaque === true && { opaque: true }),
     ...(t.fate !== undefined && { fate: t.fate as Fate }),
   };
 }
@@ -204,7 +223,7 @@ export function compile(
     errors.push({ path: 'tags', message: data.tags === undefined ? 'is required' : 'must be an object of tags' });
     return { conf: { version, ...kept, tags: {} }, errors };
   }
-  const ctx: Ctx = { patterns, resolvers: options.resolvers ?? {}, declared: new Set(Object.keys(data.tags)) };
+  const ctx: Ctx = { patterns, resolvers: options.resolvers ?? {}, declared: new Set(Object.keys(data.tags)), roots: new Set(Object.entries(data.tags).flatMap(([name, t]) => (isObj(t) && 'rx' in t ? [name] : []))) };
   const tags: Record<string, Tag<RegExp, Resolve>> = {};
   for (const [name, t] of Object.entries(data.tags)) {
     const found: Errors = [];

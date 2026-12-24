@@ -338,3 +338,33 @@ test('a search with only from: a labelled code keeps its label, a bare one is a 
     '  cig (9,13) "B456" also=[code]',
   ));
 });
+
+test('same: dom derives the row again, what it repeats lying outside', () => {
+  const tags = {
+    run: { search: [{ from: 'w', forward: [{ tag: 'nl' }, { same: 'lead' }, { tag: 'w', as: 'next' }] }] },
+    w: rx('[a-z]+'), lead: rx('·+'), nl: rx('¶'),
+  };
+  assert.match(treeOf(tags, '··a¶··b'), /run \(2,7\) "a¶··b" attrs={ next: → w \(6,7\) }/);
+});
+
+// ---- opaque
+
+test('opaque: chosen first, whatever its length, and closed inside', () => {
+  const tags = { long: rx("c' dddd"), q: rx("'[^']*'", { opaque: true }), w: rx('[a-z]+') };
+  assert.equal(treeOf(tags, "a 'b c' dddd"), lines('doc (0,12)', '  w (0,1) "a"', '  text (1,2) " "', `  q (2,7) "'b c'"`, '  text (7,8) " "', '  w (8,12) "dddd"'));
+  assert.match(treeOf({ ...tags, q: rx("'[^']*'") }, "a 'b c' dddd"), /long \(5,12\)/);
+});
+test('opaque: what its own derivation took gets in, and nothing after it', () => {
+  const tags = { q: { opaque: true, search: [{ from: 'o', forward: [{ rx: '/[^~]*/u', as: 'body' }, { tag: 'c' }] }] }, o: rx('<'), c: rx('~'), w: rx('[a-z]+') };
+  assert.equal(treeOf(tags, '<ab~ cd'), lines('doc (0,7)', '  q (0,4) "<ab~" attrs={ body: "ab" }', '    o (0,1) "<"', '    text (1,3) "ab"', '    c (3,4) "~"', '  text (4,5) " "', '  w (5,7) "cd"'));
+});
+test('opaque: a row may hold an opaque one, and its derivation may not reach inside', () => {
+  const tags = { out: { search: [{ from: 'n', forward: [{ rx: '/.*/u' }, { tag: 'b' }, { tag: 'end' }] }] }, link: rx('h:\\S+', { opaque: true }), n: rx('1'), b: rx('b'), end: rx(' z') };
+  assert.equal(treeOf(tags, '1 h:/b z'), lines('doc (0,8)', '  n (0,1) "1"', '  text (1,2) " "', '  link (2,6) "h:/b"', '  end (6,8) " z"'));
+  assert.equal(treeOf(tags, '1 h:/b b z'), lines('doc (0,10)', '  out (0,10) "1 h:/b b z"', '    n (0,1) "1"', '    text (1,2) " "', '    link (2,6) "h:/b"', '    text (6,7) " "', '    b (7,8) "b"', '    end (8,10) " z"'));
+});
+test('opaque and weak: after the others, then first and closed', () => {
+  const tags = { a: rx('a b'), q: rx('b c d', { opaque: true, weak: true }), w: rx('[a-z]', { weak: true }) };
+  assert.equal(treeOf(tags, 'b c d'), lines('doc (0,5)', '  q (0,5) "b c d"'));
+  assert.match(treeOf(tags, 'a b c d'), /a \(0,3\)[\s\S]*w \(4,5\)/);
+});

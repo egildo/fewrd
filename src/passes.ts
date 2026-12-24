@@ -25,7 +25,7 @@ function insert<T>(list: T[], item: T, cmp: (a: T, b: T) => number): void {
   list.splice(lo, 0, item);
 }
 
-/** The tags a search's atoms name. A `*` atom reads them all. */
+/** The tags whose rows a search's atoms take. A `*` atom reads them all; what a `same` atom repeats is a root tag's, complete before the first pass. */
 const deps = new WeakMap<Search<RegExp>, readonly string[]>();
 function readsOf(search: Search<RegExp>): readonly string[] {
   let tags = deps.get(search);

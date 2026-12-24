@@ -36,14 +36,17 @@ A conf is JSON, so it diffs, reviews and validates like any config. Its top leve
 | `{ "tag": "sep" }` | a row of that tag |
 | `{ "tag": ["w", "n"] }` | a row of any tag in the list |
 | `{ "rx": "/…/u" }` | a stretch of the text itself |
+| `{ "same": "indent" }` | the same text as the `indent` row in front of the search's `from` row, once more |
 
-Either kind may carry `"as": "name"`, which binds what the atom took to a **role** of that name, and `"optional": true`, which lets the search try the sequence with and without the atom. The outermost atom (the last in the list) may not be optional, and two regex atoms may not meet (merge them into one pattern).
+The first two may carry `"as": "name"`, which binds what the atom took to a **role** of that name, and `"optional": true`, which lets the search try the sequence with and without the atom. The outermost atom (the last in the list) may not be optional, and two regex atoms may not meet (merge them into one pattern).
+
+A **same** atom compares: it asks that what stood before the row stands here too, as the indentation of one item of a list does before the next. It names one root tag, takes neither `as` nor `optional`, goes only `forward` and may not follow a regex atom, whose stretch only a row can end. Where no row of its tag ends at the start of the `from` row, it takes nothing.
 
 **Reserved names.** `^` is the start of the text, a row at `(0,0)`; `$` is its end, a row at `(n,n)`; `*` is any tag. All three are usable in atoms and none can be declared. `doc` and `text` are the tree's own tags (its root, and the text no row covers): they cannot be declared either, nor used in atoms. A role may not be called `value`, `^`, `$` or `*`. `__proto__` is no tag and no role either, since a JavaScript object loses that key.
 
 **`resolve`** names a function you pass to `compile`, the only code a conf ever reaches. A **resolver** gets `{ value, ...roles }`, where `value` is the row's own text and each role is what its atom took: the value of the row if its tag resolves, the text otherwise. It returns a string, the row's value, or `null` for "not this tag after all". Resolvers see the [normalised text](finding.md), and they must be pure, since both halves ask them. Nothing in the JSON is evaluated.
 
-**`weak`** and **`fate`** are read only when `dom` chooses. A `weak` tag's rows fill only what the others leave. `fate` marks a tag the fold treats specially:
+**`weak`**, **`opaque`** and **`fate`** are read only when `dom` chooses. A `weak` tag's rows fill only what the others leave. An `opaque` tag, such as a link, is chosen before the others, and no other row gets inside it: a ticket number in an address is part of the address. A tag that is both waits as a weak one, then goes first among those. `fate` marks a tag the fold treats specially:
 
 | fate | what it marks | what the fold does |
 |---|---|---|
@@ -83,6 +86,6 @@ tags.price.search[0].forward[0].optinal (price): unknown key "optinal"
 [ 'cur' ]
 ```
 
-The other errors it reports: a missing `version` or `tags`, a pattern name that is not letters, digits and `_`, a tag with both or neither of `rx` and `search`, a search with both `back` and `forward`, a pattern that is not `/source/flags` or that the regex engine rejects, a circular `%{NAME}`, a reserved name declared as a tag or used as a role, a `fate` that is none of the three, a wrong type, an optional outermost atom, and two regex atoms that could meet.
+The other errors it reports: a missing `version` or `tags`, a pattern name that is not letters, digits and `_`, a tag with both or neither of `rx` and `search`, a search with both `back` and `forward`, a pattern that is not `/source/flags` or that the regex engine rejects, a circular `%{NAME}`, a reserved name declared as a tag or used as a role, a `fate` that is none of the three, a wrong type, an optional outermost atom, two regex atoms that could meet, and a `same` atom that goes back, follows a regex atom or names a tag without `rx`.
 
 </details>
