@@ -43,4 +43,4 @@ Headings of both styles, paragraphs, thematic breaks, block quotes, fenced code 
 
 All three need a notion of an open block or mark, carried from left to right. fewrd has rows and rules and nothing in between, so none is coming.
 
-The conf has smaller gaps too, which nobody has tried to close: a quote inside a quote, a fence or an underlined heading inside a quote or an item, a mark that runs from an item into a lazy line, and a backslash that ends a block, which it reads as a line break. Indented code, link references and HTML were never tried. The samples match commonmark; of random texts that nest all of this at will, about half do.
+The conf has smaller gaps too, which nobody has tried to close: a quote inside a quote, a fence or an underlined heading inside a quote or an item, a mark that runs from an item into a lazy line and a backslash that ends a block, which it reads as a line break. Indented code, link references and HTML were never tried. The samples match commonmark; of random texts that nest all of this at will, about half do.

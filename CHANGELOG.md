@@ -4,7 +4,7 @@
 
 **Drop every chart you cached with an earlier version.** The chart of a text that holds `…`, `½`, an emoji or an accent typed as a letter and a mark may differ now under the same `conf.version`, and an old one can give a wrong tree or make `dom` throw. Put the fewrd version in the key from now on: see [Cache a chart](docs/how-to/cache-a-chart.md).
 
-The functions of 1.0 keep their signatures. `find` and `dom` are corrected, a search can say one thing more, and a new function, `why`, says what became of each row.
+The functions of 1.0 keep their signatures. `find` and `dom` are corrected, a conf can say three things more, and a new function, `why`, says what became of each row.
 
 ### Fixed
 
@@ -12,29 +12,32 @@ The functions of 1.0 keep their signatures. `find` and `dom` are corrected, a se
 - An accent typed as a letter and a mark is found like the single letter, as the rules promised.
 - A role takes the value `find` gave the row. A composed row with two derivations could have one value in `find` and another in `dom`, which then threw.
 - A row inside a twin of its own tag is no longer a node, so a tag no longer nests in itself that way.
-- The common conf finds no code inside a link. Folding `ticket` used to leave `https://ci.example.com/browse/`. It also finds a phone number written without spaces.
+- The common conf keeps a link whole: no other tag is a node inside one. Folding `ticket` used to leave `https://ci.example.com/browse/`, and folding `number` broke `https://ci.example.com/job/1284`. It also finds a phone number written without spaces.
 
 ### New
 
 - `why(text, chart, conf)` answers for every row of the chart: a node, a twin or dropped, by which row, and what a composed row was built from. The playground's popover shows it. The rules are in [Why a row is not in the tree](docs/reference/tree.md#why-a-row-is-not-in-the-tree).
 - A search may have only `from`: each row of that tag is a row of this one too. Two searches now say "the code, with its label if there is one", which no conf could say before.
+- `opaque` on a tag: its rows are chosen before the others, and no other row gets inside one. The chart still holds the rows inside; the tree does not. The rule is in [The tree](docs/reference/tree.md).
+- A `same` atom, `{ "same": "indent" }`: a search asks that what stood before its first row stands here too. The rule is in [The rules of finding](docs/reference/finding.md).
 - A schema for the conf, `conf.schema.json`, ships with the package, and a conf may name it in `$schema`.
-- `it-pa@5` finds a CIG, a CUP and a chapter without their labels, and a `cig` has a value. `common@3` carries the two corrections above.
+- `it-pa@5` finds a CIG, a CUP and a chapter without their labels, and a `cig` has a value. `common@4` carries the two corrections above.
 
 ### Before you upgrade
 
 - A pattern is matched as you typed it, and the text it meets is composed. Type an accented letter in a pattern as one character: one typed as a letter and a mark used to match such texts and no longer does.
 - `/\p{L}+/u` finds nothing in a word whose marks do not compose, as in Devanagari, where it used to find pieces. Write `/[\p{L}\p{M}]+/u`.
 - A tag or a role named `__proto__` is a compile error. Such a tag used to vanish without a word.
+- If you read codes from the chart of the common conf, skip those inside a `url` row: the tree leaves them out, the chart does not.
 - If you fold by `node.tag`, remember that a bare code in `it-pa` is now a `cig` node with `cig-code` in its `also`: a policy that folded `cig-code` alone has to fold `cig`.
 
 ### Size and speed
 
-The core grows from 7.0 to 7.7 kB gzipped. Real subjects take the same time as before; a long list grown by a search from its own tag is far faster, some twenty times on 160 words.
+The core grows from 7.0 to 8.1 kB gzipped. Real subjects take the same time as before; a long list grown by a search from its own tag is far faster, some twenty times on 160 words.
 
 ### The project
 
-The rules now have tests of their own: the reference's examples run, and seeded property tests hold random confs and texts to what the reference promises. The documents gain two how-to guides, [Cache a chart](docs/how-to/cache-a-chart.md) and [Test a conf](docs/how-to/test-a-conf.md), and [How fewrd works](docs/how-it-works.md) now names the pattern behind the engine.
+The rules now have tests of their own: the reference's examples run, and seeded property tests hold random confs and texts to what the reference promises. `lab/markdown` is a test bench: a conf that reads Markdown, checked against commonmark, to see what a conf can say. It is not a feature and is not in the package; `opaque` and `same` came from it. The documents gain two how-to guides, [Cache a chart](docs/how-to/cache-a-chart.md) and [Test a conf](docs/how-to/test-a-conf.md), and [How fewrd works](docs/how-it-works.md) now names the pattern behind the engine.
 
 ## 1.0.2
 

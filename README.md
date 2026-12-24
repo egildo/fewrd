@@ -9,9 +9,9 @@
 
 [![npm](https://img.shields.io/npm/v/fewrd?style=flat-square&color=78C4B6)](https://www.npmjs.com/package/fewrd)
 ![dependencies: 0](https://img.shields.io/badge/dependencies-0-78C4B6?style=flat-square)
-![core: 7.7 kB gzip](https://img.shields.io/badge/core-7.7%20kB%20gzip-78C4B6?style=flat-square)
+![core: 8.1 kB gzip](https://img.shields.io/badge/core-8.1%20kB%20gzip-78C4B6?style=flat-square)
 ![types: strict](https://img.shields.io/badge/types-strict-78C4B6?style=flat-square)
-![tests: 331 passing](https://img.shields.io/badge/tests-331%20passing-78C4B6?style=flat-square)
+![tests: 351 passing](https://img.shields.io/badge/tests-351%20passing-78C4B6?style=flat-square)
 [![license: MIT](https://img.shields.io/badge/license-MIT-78C4B6?style=flat-square)](LICENSE)
 
 </div>

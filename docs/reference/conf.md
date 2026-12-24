@@ -86,6 +86,6 @@ tags.price.search[0].forward[0].optinal (price): unknown key "optinal"
 [ 'cur' ]
 ```
 
-The other errors it reports: a missing `version` or `tags`, a pattern name that is not letters, digits and `_`, a tag with both or neither of `rx` and `search`, a search with both `back` and `forward`, a pattern that is not `/source/flags` or that the regex engine rejects, a circular `%{NAME}`, a reserved name declared as a tag or used as a role, a `fate` that is none of the three, a wrong type, an optional outermost atom, two regex atoms that could meet, and a `same` atom that goes back, follows a regex atom or names a tag without `rx`.
+The other errors it reports: a missing `version` or `tags`, a pattern name that is not letters, digits and `_`, a tag with both or neither of `rx` and `search`, a search with both `back` and `forward`, a pattern that is not `/source/flags` or that the regex engine rejects, a circular `%{NAME}`, a reserved name declared as a tag or used as a role, a `fate` that is none of the three, a wrong type, an optional outermost atom, two regex atoms that could meet and a `same` atom that goes back, follows a regex atom or names a tag without `rx`.
 
 </details>

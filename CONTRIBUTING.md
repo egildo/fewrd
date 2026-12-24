@@ -18,7 +18,7 @@ The loop has no build step and needs a Node that runs TypeScript files directly;
 
 - **The rules.** `test/find.test.ts`, `test/dom.test.ts`, `test/fold.test.ts` and their neighbours test the engine with small synthetic confs, one test per rule. `test/rules.test.ts` runs the examples of the [reference](docs/reference/): each conf fragment is written out in the test, and the page must show what the engine gives.
 - **The cases.** `test/gist.test.ts` checks that every case gives the gist it carries, and `test/it-pa.test.ts` and `test/common.test.ts` check the rows and values behind it.
-- **The properties.** `test/properties.test.ts` makes 1,500 random confs and texts and holds them to what the reference promises: the tree partitions the text, folding only takes pieces out, the order of the tags does not change the chart. The generator is seeded, so every run is the same. A failure prints its seed; to replay seed 366 alone:
+- **The properties.** `test/properties.test.ts` makes 1,500 random confs and texts and holds them to what the reference promises: the tree partitions the text, folding only takes pieces out, the order of the tags does not change the chart, and `find` gives what a literal reading of its rules gives. The generator is seeded, so every run is the same. A failure prints its seed; to replay seed 366 alone:
 
   ```bash
   SEED=366 RUNS=1 node --test test/properties.test.ts
