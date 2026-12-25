@@ -53,5 +53,3 @@ Before changing the design, read the [vision](docs/vision.md), the [principles](
 ## Releases
 
 The maintainer releases. Pushing a tag `vX.Y.Z` to Codeberg reaches the GitHub mirror, where `.github/workflows/publish.yml` typechecks, tests and publishes that version to npm. It is the only automation there is, and it runs on release tags alone.
-
-Two README badges are kept by hand: the test count from `pnpm test`, and the size from the gzip figure `pnpm build` prints for `dist/index.js`.

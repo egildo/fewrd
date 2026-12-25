@@ -69,7 +69,7 @@ These are fewrd's own concepts, glossed plainly. None of them is the logo; each 
 
 - Always lowercase: **fewrd**, also at the start of a sentence.
 - Name origin: _(to be filled in by the maintainer)_.
-- The current logo is a teal wordmark, `.github/fewrd-logo.svg` and `fewrd-logo-neg.svg`. Refine it or replace it; either is fine if the new one is clearly better.
+- The current logo is a teal wordmark, `docs/logo.svg`, with the symbol alone in `docs/mark.svg`. Refine it or replace it; either is fine if the new one is clearly better.
 - The playground uses Inter for interface text and JetBrains Mono for the character grid. The logo need not use either, but should sit comfortably next to both.
 
 ## Colour

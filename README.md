@@ -1,22 +1,8 @@
-<div align="center">
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/fewrd-logo.svg">
-  <img src=".github/fewrd-logo-neg.svg" alt="fewrd" width="380">
-</picture>
+<p align="center"><img src="docs/logo.svg" alt="fewrd" width="360"></p>
 
 **Finds what recurs in a string, and lets a reader fold it away.**
 
 [![npm](https://img.shields.io/npm/v/fewrd?style=flat-square&color=78C4B6)](https://www.npmjs.com/package/fewrd)
-![dependencies: 0](https://img.shields.io/badge/dependencies-0-78C4B6?style=flat-square)
-![core: 8.1 kB gzip](https://img.shields.io/badge/core-8.1%20kB%20gzip-78C4B6?style=flat-square)
-![types: strict](https://img.shields.io/badge/types-strict-78C4B6?style=flat-square)
-![tests: 351 passing](https://img.shields.io/badge/tests-351%20passing-78C4B6?style=flat-square)
-[![license: MIT](https://img.shields.io/badge/license-MIT-78C4B6?style=flat-square)](LICENSE)
-
-</div>
-
----
 
 A subject line from an Italian public administration, as filed:
 
@@ -143,8 +129,23 @@ console.log(why(text, chart, conf).find(({ row: [tag, [start]] }) => tag === 'se
 - **Reference:** [the conf](docs/reference/conf.md), [the rules of finding](docs/reference/finding.md), [the tree](docs/reference/tree.md), [the rules of the fold](docs/reference/fold.md), [`mount`](docs/reference/mount.md) and the [glossary](docs/glossary.md).
 - **Explanation:** [how fewrd works](docs/how-it-works.md), the [vision](docs/vision.md) and the [architecture](docs/architecture.md).
 
-Every page is listed in the [map](docs/README.md). To work on fewrd itself, read [CONTRIBUTING.md](CONTRIBUTING.md).
+Every page is listed in the [map](docs/README.md).
+
+## Status
+
+fewrd is on npm. The [changelog](CHANGELOG.md) says what each version changed, and when to drop the charts you cached. What fewrd leaves out by decision is in the [vision](docs/vision.md#what-it-deliberately-is-not).
+
+## Working on it
+
+```bash
+pnpm install
+pnpm typecheck
+pnpm test
+pnpm dev         # the playground, on http://localhost:5577
+```
+
+[CONTRIBUTING.md](CONTRIBUTING.md) has the rest: the tests, a change to the engine and a new domain.
 
 ## License
 
-[MIT](LICENSE) © 2026 Egildo Tagliareni
+[MIT](LICENSE)

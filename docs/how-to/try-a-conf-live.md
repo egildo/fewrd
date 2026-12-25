@@ -1,6 +1,6 @@
 # Try a conf live
 
-The playground shows what a conf does to real texts while you edit it: every row of the chart on the characters it covers, the tree, and the gist under the fold you choose. Open it on this repository's own confs, or on a folder of your own with `fewrd-play`. Either way it writes nothing: edits stay in the page, so copy the conf out of the editor when you are happy with it.
+The playground shows what a conf does to real texts while you edit it: every row of the chart on the characters it covers, the tree and the gist under the fold you choose. Open it on this repository's own confs, or on a folder of your own with `fewrd-play`. Either way it writes nothing: edits stay in the page, so copy the conf out of the editor when you are happy with it.
 
 ## Open the repository's playground
 
